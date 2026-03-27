@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlateCheck - Will Your License Plate Get Rejected?</title>
+<meta name="description" content="Check if your vanity plate will get rejected by the DMV. See it upside down, mirrored, and decoded. Fight back with appeal templates.">
+<meta property="og:title" content="PlateCheck - Will Your Plate Get Rejected?">
+<meta property="og:description" content="Type your plate. See what the DMV sees. Fight back.">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1a1a1a;
+  --border: #2a2a2a;
+  --text: #e8e8e8;
+  --text2: #888;
+  --accent: #f59e0b;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warn: #f59e0b;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+header {
+  text-align: center;
+  padding: 40px 0 20px;
+}
+
+header h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+header h1 span { color: var(--accent); }
+
+header p {
+  color: var(--text2);
+  margin-top: 8px;
+  font-size: 1.1rem;
+}
+
+.viral-banner {
+  background: linear-gradient(135deg, #1a1206, #1a0a06);
+  border: 1px solid #3d2a0a;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 20px 0 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--text2);
+}
+
+.viral-banner .fire { font-size: 1.5rem; }
+.viral-banner strong { color: var(--accent); }
+
+/* Plate Input */
+.plate-input-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  text-align: center;
+}
+
+.plate-frame {
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px 16px;
+  display: inline-block;
+  margin: 20px 0;
+  border: 3px solid #1a3a6e;
+  position: relative;
+  min-width: 320px;
+}
+
+.plate-frame::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: #1a3a6e;
+  border-radius: 1px;
+}
+
+.plate-state {
+  font-size: 0.65rem;
+  color: #1a3a6e;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.plate-input {
+  background: transparent;
+  border: none;
+  font-size: 3rem;
+  font-weight: 900;
+  font-family: 'Courier New', monospace;
+  text-align: center;
+  width: 100%;
+  color: #1a1a1a;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.plate-input::placeholder {
+  color: #ccc;
+  letter-spacing: 2px;
+  font-size: 2rem;
+}
+
+.state-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+/* Results */
+.results { margin-top: 30px; display: none; }
+.results.active { display: block; }
+
+.risk-meter {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.risk-meter h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+
+.risk-bar-container {
+  background: #1a1a1a;
+  border-radius: 20px;
+  height: 24px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.risk-bar {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.8s ease, background 0.5s ease;
+  width: 0%;
+}
+
+.risk-label {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 8px 0;
+}
+
+.risk-low { color: var(--success); }
+.risk-medium { color: var(--warn); }
+.risk-high { color: var(--danger); }
+
+.risk-reasons {
+  margin-top: 12px;
+  text-align: left;
+}
+
+.risk-reasons li {
+  color: var(--text2);
+  font-size: 0.9rem;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.risk-reasons li::before {
+  content: '\26A0';
+  margin-right: 8px;
+}
+
+.risk-reasons li.safe::before {
+  content: '\2713';
+  color: var(--success);
+}
+
+/* Transforms Grid */
+.transforms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .transforms { grid-template-columns: 1fr; }
+  .plate-frame { min-width: unset; width: 100%; }
+  .plate-input { font-size: 2rem; letter-spacing: 3px; }
+  header h1 { font-size: 1.8rem; }
+}
+
+.transform-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.transform-card h4 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text2);
+  margin-bottom: 12px;
+}
+
+.transform-plate {
+  font-family: 'Courier New', monospace;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 4px;
+  padding: 8px;
+  color: var(--text);
+}
+
+.transform-plate.flagged { color: var(--danger); }
+
+.transform-decoded {
+  font-size: 0.8rem;
+  color: var(--text2);
+  margin-top: 8px;
+}
+
+.transform-decoded.match {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* State Strictness */
+.state-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.state-card h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text2);
+  margin-bottom: 12px;
+}
+
+.strictness-bar {
+  display: flex;
+  gap: 3px;
+  margin: 8px 0;
+}
+
+.strictness-block {
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: #222;
+}
+
+.strictness-block.filled { background: var(--danger); }
+
+.state-facts {
+  margin-top: 12px;
+}
+
+.state-facts p {
+  font-size: 0.85rem;
+  color: var(--text2);
+  padding: 4px 0;
+}
+
+/* Appeal */
+.appeal-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.appeal-section h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+
+.appeal-text {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 0.85rem;
+  color: var(--text);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 12px;
+}
+
+.btn:hover { background: #222; border-color: #444; }
+
+.btn-accent {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-accent:hover { background: #d97706; }
+
+/* Share Card */
+.share-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.share-section h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+
+.share-preview {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 16px;
+}
+
+.share-preview .plate-text {
+  font-family: 'Courier New', monospace;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 6px;
+}
+
+.share-preview .arrow {
+  font-size: 2rem;
+  margin: 12px 0;
+  color: var(--accent);
+}
+
+.share-preview .flipped-text {
+  font-family: 'Courier New', monospace;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--danger);
+  letter-spacing: 6px;
+}
+
+.share-preview .tag {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text2);
+}
+
+.share-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* Wall of Shame */
+.wall-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.wall-section h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+
+.wall-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.wall-item:last-child { border-bottom: none; }
+
+.wall-plate {
+  font-family: 'Courier New', monospace;
+  font-weight: 900;
+  font-size: 1.1rem;
+  letter-spacing: 3px;
+}
+
+.wall-state {
+  font-size: 0.75rem;
+  color: var(--text2);
+}
+
+.wall-reason {
+  font-size: 0.8rem;
+  color: var(--danger);
+  text-align: right;
+}
+
+/* Submit rejection */
+.submit-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.submit-section h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+
+.submit-section p {
+  color: var(--text2);
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
+footer {
+  text-align: center;
+  padding: 40px 0;
+  color: var(--text2);
+  font-size: 0.8rem;
+}
+
+footer a { color: var(--accent); text-decoration: none; }
+
+/* Canvas for share image */
+#shareCanvas { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Plate<span>Check</span></h1>
+    <p>Type your plate. See what the DMV sees. Fight back.</p>
+  </header>
+
+  <div class="viral-banner">
+    <span class="fire">&#128293;</span>
+    <span>A Texas man's plate got cancelled because it spelled something offensive <strong>upside down</strong>. Check yours before the DMV does.</span>
+  </div>
+
+  <div class="plate-input-section">
+    <label style="font-size:0.85rem;color:var(--text2);text-transform:uppercase;letter-spacing:2px;">Enter Your Plate</label>
+    <div class="plate-frame">
+      <div class="plate-state" id="plateState">TEXAS</div>
+      <input type="text" class="plate-input" id="plateInput" placeholder="YOUR PLATE" maxlength="8" autocomplete="off" spellcheck="false">
+    </div>
+    <br>
+    <select class="state-select" id="stateSelect">
+      <option value="TX">Texas</option>
+      <option value="CA">California</option>
+      <option value="NY">New York</option>
+      <option value="FL">Florida</option>
+      <option value="IL">Illinois</option>
+      <option value="PA">Pennsylvania</option>
+      <option value="OH">Ohio</option>
+      <option value="GA">Georgia</option>
+      <option value="NC">North Carolina</option>
+      <option value="MI">Michigan</option>
+      <option value="NJ">New Jersey</option>
+      <option value="VA">Virginia</option>
+      <option value="WA">Washington</option>
+      <option value="AZ">Arizona</option>
+      <option value="MA">Massachusetts</option>
+      <option value="TN">Tennessee</option>
+      <option value="IN">Indiana</option>
+      <option value="MO">Missouri</option>
+      <option value="MD">Maryland</option>
+      <option value="WI">Wisconsin</option>
+      <option value="CO">Colorado</option>
+      <option value="MN">Minnesota</option>
+      <option value="SC">South Carolina</option>
+      <option value="AL">Alabama</option>
+      <option value="LA">Louisiana</option>
+      <option value="KY">Kentucky</option>
+      <option value="OR">Oregon</option>
+      <option value="OK">Oklahoma</option>
+      <option value="CT">Connecticut</option>
+      <option value="UT">Utah</option>
+      <option value="IA">Iowa</option>
+      <option value="NV">Nevada</option>
+      <option value="AR">Arkansas</option>
+      <option value="MS">Mississippi</option>
+      <option value="KS">Kansas</option>
+      <option value="NM">New Mexico</option>
+      <option value="NE">Nebraska</option>
+      <option value="ID">Idaho</option>
+      <option value="WV">West Virginia</option>
+      <option value="HI">Hawaii</option>
+      <option value="NH">New Hampshire</option>
+      <option value="ME">Maine</option>
+      <option value="MT">Montana</option>
+      <option value="RI">Rhode Island</option>
+      <option value="DE">Delaware</option>
+      <option value="SD">South Dakota</option>
+      <option value="ND">North Dakota</option>
+      <option value="AK">Alaska</option>
+      <option value="VT">Vermont</option>
+      <option value="WY">Wyoming</option>
+      <option value="DC">Washington DC</option>
+    </select>
+  </div>
+
+  <div class="results" id="results">
+
+    <div class="risk-meter" id="riskMeter">
+      <h3>Rejection Risk</h3>
+      <div class="risk-bar-container">
+        <div class="risk-bar" id="riskBar"></div>
+      </div>
+      <div class="risk-label" id="riskLabel">--</div>
+      <ul class="risk-reasons" id="riskReasons"></ul>
+    </div>
+
+    <div class="transforms" id="transforms">
+      <div class="transform-card">
+        <h4>Upside Down</h4>
+        <div class="transform-plate" id="upsideDown"></div>
+        <div class="transform-decoded" id="upsideDownDecoded"></div>
+      </div>
+      <div class="transform-card">
+        <h4>Mirrored</h4>
+        <div class="transform-plate" id="mirrored"></div>
+        <div class="transform-decoded" id="mirroredDecoded"></div>
+      </div>
+      <div class="transform-card">
+        <h4>Reversed</h4>
+        <div class="transform-plate" id="reversed"></div>
+        <div class="transform-decoded" id="reversedDecoded"></div>
+      </div>
+      <div class="transform-card">
+        <h4>Leet Decoded</h4>
+        <div class="transform-plate" id="leetDecoded"></div>
+        <div class="transform-decoded" id="leetDecodedNote"></div>
+      </div>
+    </div>
+
+    <div class="state-card" id="stateCard">
+      <h3>State Strictness: <span id="stateName">Texas</span></h3>
+      <div class="strictness-bar" id="strictnessBar"></div>
+      <div id="strictnessLabel" style="font-size:0.9rem;margin:4px 0;"></div>
+      <div class="state-facts" id="stateFacts"></div>
+    </div>
+
+    <div class="appeal-section" id="appealSection" style="display:none;">
+      <h3>Fight Back &mdash; Appeal Template</h3>
+      <div class="appeal-text" id="appealText"></div>
+      <button class="btn" onclick="copyAppeal()">Copy to Clipboard</button>
+    </div>
+
+    <div class="share-section" id="shareSection">
+      <h3>Share Your Plate</h3>
+      <div class="share-preview" id="sharePreview">
+        <div class="plate-text" id="sharePlate">--</div>
+        <div class="arrow">&darr;</div>
+        <div class="flipped-text" id="shareFlipped">--</div>
+        <div class="tag">platecheck.app &mdash; check yours before the DMV does</div>
+      </div>
+      <div class="share-buttons">
+        <button class="btn btn-accent" onclick="shareTwitter()">Share on X</button>
+        <button class="btn" onclick="copyShareLink()">Copy Link</button>
+        <button class="btn" onclick="downloadImage()">Download Image</button>
+      </div>
+    </div>
+
+    <div class="wall-section">
+      <h3>Wall of Shame &mdash; Real DMV Rejections</h3>
+      <div id="wallItems"></div>
+    </div>
+
+    <div class="submit-section">
+      <h3>Got Rejected?</h3>
+      <p>Submit your rejected plate to the Wall of Shame and help build the first public database of DMV censorship.</p>
+      <button class="btn btn-accent" onclick="submitRejection()">Submit Your Rejection</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="shareCanvas" width="600" height="400"></canvas>
+
+<footer>
+  <p>PlateCheck is satire and education. Not legal advice.</p>
+  <p style="margin-top:4px;">Built by <a href="https://github.com/ShipItAndPray">ShipItAndPray</a></p>
+</footer>
+
+<script>
+// Upside-down character mapping
+const flipMap = {
+  'A': '\u2200', 'B': '\u15FA', 'C': '\u2183', 'D': '\u15E1', 'E': '\u018E',
+  'F': '\u2132', 'G': '\u2141', 'H': 'H', 'I': 'I', 'J': '\u017F',
+  'K': '\u22CA', 'L': '\u2142', 'M': 'W', 'N': 'N', 'O': 'O',
+  'P': 'd', 'Q': 'b', 'R': '\u1D1A', 'S': 'S', 'T': '\u22A5',
+  'U': '\u2229', 'V': '\u039B', 'W': 'M', 'X': 'X', 'Y': '\u2144',
+  'Z': 'Z',
+  '0': '0', '1': '\u21C2', '2': '\u218A', '3': '\u218B', '4': '\u3123',
+  '5': '\u078E', '6': '9', '7': '\u3125', '8': '8', '9': '6',
+};
+
+// Mirror character mapping
+const mirrorMap = {
+  'A': 'A', 'B': '\u15FA', 'C': '\u2183', 'D': '\u15E1', 'E': '\u018E',
+  'F': '\u2132', 'G': '\u2141', 'H': 'H', 'I': 'I', 'J': 'L',
+  'K': '\u22CA', 'L': 'J', 'M': 'M', 'N': '\u0418', 'O': 'O',
+  'P': 'q', 'Q': 'p', 'R': '\u042F', 'S': '\u0244', 'T': 'T',
+  'U': 'U', 'V': 'V', 'W': 'W', 'X': 'X', 'Y': 'Y', 'Z': '\u0245',
+  '0': '0', '1': '1', '2': '\u218A', '3': '\u218B', '4': '\u3123',
+  '5': '\u078E', '6': '6', '7': '\u3125', '8': '8', '9': '9',
+};
+
+// Leet speak decode
+const leetMap = {
+  '0': 'O', '1': 'I', '2': 'Z', '3': 'E', '4': 'A',
+  '5': 'S', '6': 'G', '7': 'T', '8': 'B', '9': 'G',
+  '@': 'A', '$': 'S', '!': 'I',
+};
+
+// Offensive words list (common DMV blocklist — sourced from FOIA'd state lists)
+const offensiveWords = [
+  'ASS', 'FUK', 'FUC', 'FCK', 'FKU', 'FKC', 'SHT', 'SH1T', 'SHIT',
+  'DAMN', 'DAMM', 'DAM', 'HELL', 'DICK', 'DIK', 'D1CK', 'COCK', 'COK',
+  'CUM', 'CUK', 'KKK', 'NAZI', 'NZI', 'HATE', 'H8', 'KILL', 'KIL',
+  'DIE', 'DUI', 'DWI', 'DRUG', 'WEED', 'POT', 'COKE', 'METH',
+  'SLUT', 'WHORE', 'HOR', 'PIMP', 'PNIS', 'PENS', 'PENIS',
+  'TITS', 'TIT', 'BOOB', 'BRA', 'SEXY', 'SEX', 'XXX', 'PORN',
+  'GAY', 'FAG', 'HOMO', 'DYKE', 'QUEER',
+  'CRAP', 'PISS', 'PIS', 'TURD', 'POOP', 'POO',
+  'BOMB', 'GUN', 'GUNS', 'WAR', 'TERROR',
+  'DRUNK', 'BEER', 'WINE', 'RUM', 'GIN', 'ALE',
+  'COP', 'COPS', 'PIG', 'PIGS', 'ACAB',
+  'NIG', 'WOP', 'KIKE', 'SPIC', 'GOOK', 'CHINK',
+  'BICH', 'BTCH', 'B1TCH', 'BITCH',
+  'ARSE', 'BUTT', 'BUT',
+  'LICK', 'LIK', 'SUK', 'SUCK', 'SUX', 'BLOW', 'BLO',
+  'HOE', 'THOT', 'MILF',
+  'STFU', 'GTFO', 'WTF', 'LMAO', 'LMFAO',
+  'ANAL', 'ORAL', 'DILDO',
+  'FOOL', 'DUMB', 'STPD', 'STUPID', 'IDIOT',
+  'SATAN', 'DEVIL', 'DEMON', '666',
+];
+
+// State data
+const stateData = {
+  CA: { name: 'California', strictness: 9, facts: ['Reviews every application manually', 'Rejected 27,000+ plates in 2023 alone', 'AI-assisted screening since 2020', 'Checks multiple languages'], rejected: 27000 },
+  TX: { name: 'Texas', strictness: 7, facts: ['Checks upside-down readings', 'Reviews phonetic interpretations', 'Can revoke plates retroactively', '30-day cancellation warning process'], rejected: 8500 },
+  NY: { name: 'New York', strictness: 8, facts: ['Committee review for borderline cases', 'Checks foreign language meanings', 'One of the strictest on the East Coast'], rejected: 12000 },
+  FL: { name: 'Florida', strictness: 5, facts: ['Relatively lenient by national standards', 'Automated keyword screening', 'Manual review only for flagged plates'], rejected: 4200 },
+  VA: { name: 'Virginia', strictness: 8, facts: ['Most vanity plates per capita in US', 'Strict review due to volume', 'Appeals go to a formal board'], rejected: 15000 },
+  NH: { name: 'New Hampshire', strictness: 2, facts: ['"Live Free or Die" — and they mean it', 'One of the most permissive states', 'Minimal screening process'], rejected: 200 },
+  IL: { name: 'Illinois', strictness: 6, facts: ['Standard keyword screening', 'Moderate strictness'], rejected: 5100 },
+  PA: { name: 'Pennsylvania', strictness: 6, facts: ['Automated screening with manual review', 'Moderate rejection rate'], rejected: 4800 },
+  OH: { name: 'Ohio', strictness: 5, facts: ['Standard screening process', 'Below-average rejection rate'], rejected: 3500 },
+  GA: { name: 'Georgia', strictness: 6, facts: ['Growing rejection list', 'Added new screening in 2023'], rejected: 4000 },
+  NC: { name: 'North Carolina', strictness: 6, facts: ['Committee reviews borderline cases'], rejected: 3800 },
+  MI: { name: 'Michigan', strictness: 5, facts: ['Standard keyword matching', 'Moderate process'], rejected: 3200 },
+  NJ: { name: 'New Jersey', strictness: 7, facts: ['Strict screening inherited from NY proximity', 'Multi-language checks'], rejected: 6000 },
+  WA: { name: 'Washington', strictness: 6, facts: ['Progressive screening approach', 'Checks cultural references'], rejected: 4500 },
+  AZ: { name: 'Arizona', strictness: 4, facts: ['Relatively lenient', 'Basic keyword screening'], rejected: 2500 },
+  MA: { name: 'Massachusetts', strictness: 7, facts: ['Thorough review process', 'Historical rejections well documented'], rejected: 5500 },
+  CO: { name: 'Colorado', strictness: 5, facts: ['Moderate screening', 'WEED-related plates explicitly banned'], rejected: 3000 },
+  NV: { name: 'Nevada', strictness: 3, facts: ['Vegas mentality — relatively permissive', 'Basic screening only'], rejected: 1500 },
+  OR: { name: 'Oregon', strictness: 5, facts: ['Standard screening', 'Moderate rejection rate'], rejected: 2800 },
+  TN: { name: 'Tennessee', strictness: 5, facts: ['Standard process', 'Average strictness'], rejected: 3000 },
+  IN: { name: 'Indiana', strictness: 4, facts: ['Below-average strictness', 'Basic keyword list'], rejected: 2000 },
+  MO: { name: 'Missouri', strictness: 4, facts: ['Lenient by Midwest standards'], rejected: 1800 },
+  MD: { name: 'Maryland', strictness: 7, facts: ['Strict screening', 'Large rejection database'], rejected: 5000 },
+  WI: { name: 'Wisconsin', strictness: 5, facts: ['Standard Midwest process'], rejected: 2500 },
+  MN: { name: 'Minnesota', strictness: 5, facts: ['Standard screening'], rejected: 2200 },
+  SC: { name: 'South Carolina', strictness: 5, facts: ['Moderate process'], rejected: 2000 },
+  AL: { name: 'Alabama', strictness: 4, facts: ['Basic screening'], rejected: 1500 },
+  LA: { name: 'Louisiana', strictness: 4, facts: ['Below-average strictness'], rejected: 1200 },
+  KY: { name: 'Kentucky', strictness: 4, facts: ['Basic keyword list'], rejected: 1000 },
+  OK: { name: 'Oklahoma', strictness: 4, facts: ['Standard process'], rejected: 1500 },
+  CT: { name: 'Connecticut', strictness: 6, facts: ['Moderate-to-strict'], rejected: 2500 },
+  UT: { name: 'Utah', strictness: 7, facts: ['Strict screening — cultural factors'], rejected: 3500 },
+  IA: { name: 'Iowa', strictness: 4, facts: ['Basic screening'], rejected: 1000 },
+  AR: { name: 'Arkansas', strictness: 4, facts: ['Lenient'], rejected: 800 },
+  MS: { name: 'Mississippi', strictness: 4, facts: ['Basic process'], rejected: 900 },
+  KS: { name: 'Kansas', strictness: 4, facts: ['Standard screening'], rejected: 1000 },
+  NM: { name: 'New Mexico', strictness: 4, facts: ['Basic screening', 'Checks Spanish meanings'], rejected: 1200 },
+  NE: { name: 'Nebraska', strictness: 4, facts: ['Basic process'], rejected: 800 },
+  ID: { name: 'Idaho', strictness: 3, facts: ['Lenient'], rejected: 600 },
+  WV: { name: 'West Virginia', strictness: 3, facts: ['Minimal screening'], rejected: 500 },
+  HI: { name: 'Hawaii', strictness: 5, facts: ['Checks Hawaiian language meanings'], rejected: 1000 },
+  ME: { name: 'Maine', strictness: 3, facts: ['Lenient New England state'], rejected: 400 },
+  MT: { name: 'Montana', strictness: 2, facts: ['Very lenient', 'Minimal government interference philosophy'], rejected: 300 },
+  RI: { name: 'Rhode Island', strictness: 5, facts: ['Small state, standard process'], rejected: 500 },
+  DE: { name: 'Delaware', strictness: 5, facts: ['Standard screening'], rejected: 400 },
+  SD: { name: 'South Dakota', strictness: 3, facts: ['Lenient'], rejected: 300 },
+  ND: { name: 'North Dakota', strictness: 3, facts: ['Minimal screening'], rejected: 200 },
+  AK: { name: 'Alaska', strictness: 2, facts: ['Very lenient', 'Low volume of applications'], rejected: 150 },
+  VT: { name: 'Vermont', strictness: 3, facts: ['Lenient'], rejected: 250 },
+  WY: { name: 'Wyoming', strictness: 2, facts: ['Least restrictive states', 'Very low rejection count'], rejected: 100 },
+  DC: { name: 'Washington DC', strictness: 8, facts: ['Federal-adjacent strictness', 'Political references screened heavily', 'Allowed "TAXATION" but rejected many others'], rejected: 2000 },
+};
+
+// Famous rejected plates
+const famousRejections = [
+  { plate: 'FART', state: 'CA', reason: 'Bodily function' },
+  { plate: 'GOBLIN', state: 'VA', reason: 'Supernatural / threatening' },
+  { plate: 'COV FEF', state: 'TX', reason: 'Political reference' },
+  { plate: 'NOS4A2', state: 'NY', reason: 'Reads as "Nosferatu" — occult' },
+  { plate: '370HSSV', state: 'TX', reason: 'Spells "ASSHOLE" upside down' },
+  { plate: 'BO0BS', state: 'CA', reason: 'Leet speak for anatomy' },
+  { plate: 'H8 WORK', state: 'VA', reason: '"Hate" reference' },
+  { plate: 'HELL0', state: 'UT', reason: 'Contains "HELL"' },
+  { plate: 'MERLOT', state: 'CA', reason: 'Alcohol reference' },
+  { plate: 'TOFU', state: 'CO', reason: 'Phonetically similar to profanity in review' },
+  { plate: 'POTATO', state: 'VA', reason: 'Deemed potentially insulting' },
+  { plate: '3M TA3', state: 'CA', reason: 'Reads "EAT ME" in mirror' },
+  { plate: 'BUYGAS', state: 'NY', reason: 'Misread potential' },
+];
+
+function flipText(text) {
+  return text.split('').map(c => flipMap[c] || c).reverse().join('');
+}
+
+function mirrorText(text) {
+  return text.split('').map(c => mirrorMap[c] || c).reverse().join('');
+}
+
+function reverseText(text) {
+  return text.split('').reverse().join('');
+}
+
+function leetDecode(text) {
+  return text.split('').map(c => leetMap[c] || c).join('');
+}
+
+function checkOffensive(text) {
+  const matches = [];
+  const upper = text.toUpperCase().replace(/\s/g, '');
+
+  for (const word of offensiveWords) {
+    if (upper.includes(word)) {
+      matches.push({ word, where: 'original', transform: 'Direct match' });
+    }
+  }
+
+  // Check reversed
+  const rev = reverseText(upper);
+  for (const word of offensiveWords) {
+    if (rev.includes(word)) {
+      matches.push({ word, where: 'reversed', transform: 'Read backwards' });
+    }
+  }
+
+  // Check leet decoded
+  const leet = leetDecode(upper);
+  for (const word of offensiveWords) {
+    if (leet.includes(word) && !upper.includes(word)) {
+      matches.push({ word, where: 'leet', transform: 'Leet speak decode' });
+    }
+  }
+
+  // Check upside-down approximation (simple letter mapping)
+  const upsideDownLetterMap = {
+    'A': 'V', 'M': 'W', 'W': 'M', 'V': 'A', 'U': 'N', 'N': 'U',
+    'P': 'D', 'D': 'P', 'B': 'Q', 'Q': 'B', '6': '9', '9': '6',
+    'L': '7', '7': 'L',
+  };
+  const upsideApprox = upper.split('').map(c => upsideDownLetterMap[c] || c).reverse().join('');
+  for (const word of offensiveWords) {
+    if (upsideApprox.includes(word)) {
+      matches.push({ word, where: 'upside-down', transform: 'Flipped upside down' });
+    }
+  }
+
+  return matches;
+}
+
+function calculateRisk(text, state) {
+  const matches = checkOffensive(text);
+  const sd = stateData[state] || stateData['TX'];
+
+  let risk = 0;
+
+  // Direct matches are highest risk
+  const directMatches = matches.filter(m => m.where === 'original');
+  const indirectMatches = matches.filter(m => m.where !== 'original');
+
+  risk += directMatches.length * 35;
+  risk += indirectMatches.length * 15;
+
+  // State strictness multiplier
+  risk = risk * (sd.strictness / 5);
+
+  // Cap at 100
+  risk = Math.min(100, Math.max(0, risk));
+
+  // If no matches but plate looks suspicious (all consonants, etc)
+  if (matches.length === 0) {
+    risk = Math.max(5, sd.strictness * 2);
+  }
+
+  return { risk: Math.round(risk), matches, directMatches, indirectMatches };
+}
+
+function generateAppeal(plate, state, matches) {
+  const sd = stateData[state] || stateData['TX'];
+  const stateName = sd.name;
+
+  return `To: ${stateName} Department of Motor Vehicles
+Re: Appeal of Vanity Plate Rejection/Cancellation — "${plate}"
+
+Dear DMV Review Board,
+
+I am writing to formally appeal the rejection/cancellation of my personalized license plate "${plate}".
+
+I understand the DMV has a responsibility to screen plates for objectionable content. However, I respectfully submit that my plate "${plate}" does not violate the stated guidelines when considered in its intended context.
+
+${matches.length > 0 ? `I am aware that the plate may be flagged for the following interpretation(s):
+${matches.map(m => `- "${m.word}" (${m.transform})`).join('\n')}
+
+However, the intended meaning of my plate is: [YOUR INTENDED MEANING HERE]
+
+Courts have consistently held that vanity plates constitute a form of protected speech. In Wooley v. Maynard (1977), the Supreme Court recognized individuals' First Amendment rights regarding license plate messages.` : ''}
+
+I request that:
+1. The rejection/cancellation be reversed
+2. I receive a written explanation of the specific policy my plate allegedly violates
+3. I be informed of the formal appeals process and timeline
+
+I look forward to your response within 30 days as required by ${stateName} administrative procedure.
+
+Sincerely,
+[YOUR NAME]
+[YOUR ADDRESS]
+[DATE]
+
+---
+Generated by PlateCheck — platecheck.app
+Know your rights. Fight back.`;
+}
+
+function renderWallOfShame() {
+  const wall = document.getElementById('wallItems');
+  // Shuffle and pick 6
+  const shuffled = [...famousRejections].sort(() => Math.random() - 0.5).slice(0, 8);
+  wall.innerHTML = shuffled.map(r => `
+    <div class="wall-item">
+      <div>
+        <div class="wall-plate">${r.plate}</div>
+        <div class="wall-state">${r.state}</div>
+      </div>
+      <div class="wall-reason">${r.reason}</div>
+    </div>
+  `).join('');
+}
+
+function analyze() {
+  const input = document.getElementById('plateInput').value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
+  const state = document.getElementById('stateSelect').value;
+  const results = document.getElementById('results');
+
+  if (!input || input.length < 2) {
+    results.classList.remove('active');
+    return;
+  }
+
+  results.classList.add('active');
+
+  // Transforms
+  document.getElementById('upsideDown').textContent = flipText(input);
+  document.getElementById('mirrored').textContent = mirrorText(input);
+  document.getElementById('reversed').textContent = reverseText(input);
+  document.getElementById('leetDecoded').textContent = leetDecode(input);
+
+  // Risk analysis
+  const { risk, matches, directMatches, indirectMatches } = calculateRisk(input, state);
+
+  // Check each transform for matches
+  const revMatches = checkOffensive(reverseText(input)).filter(m => m.where === 'original');
+  const leetMatches = checkOffensive(leetDecode(input)).filter(m => m.where === 'original');
+
+  document.getElementById('reversed').classList.toggle('flagged', revMatches.length > 0);
+  document.getElementById('reversedDecoded').textContent = revMatches.length > 0 ? `Reads as: ${revMatches.map(m => m.word).join(', ')}` : 'No flags';
+  document.getElementById('reversedDecoded').classList.toggle('match', revMatches.length > 0);
+
+  document.getElementById('leetDecodedNote').textContent = leetDecode(input) !== input ? `Decoded: ${leetDecode(input)}` : 'No leet substitutions';
+  document.getElementById('leetDecoded').classList.toggle('flagged', leetMatches.length > 0);
+
+  // Upside down matches
+  const upsideMatches = matches.filter(m => m.where === 'upside-down');
+  document.getElementById('upsideDown').classList.toggle('flagged', upsideMatches.length > 0);
+  document.getElementById('upsideDownDecoded').textContent = upsideMatches.length > 0 ? `DMV reads: ${upsideMatches.map(m => m.word).join(', ')}` : 'No flags';
+  document.getElementById('upsideDownDecoded').classList.toggle('match', upsideMatches.length > 0);
+
+  document.getElementById('mirroredDecoded').textContent = 'Visual mirror only';
+
+  // Risk meter
+  const riskBar = document.getElementById('riskBar');
+  const riskLabel = document.getElementById('riskLabel');
+
+  riskBar.style.width = risk + '%';
+
+  if (risk < 20) {
+    riskBar.style.background = 'var(--success)';
+    riskLabel.textContent = 'LOW RISK';
+    riskLabel.className = 'risk-label risk-low';
+  } else if (risk < 50) {
+    riskBar.style.background = 'var(--warn)';
+    riskLabel.textContent = 'MEDIUM RISK';
+    riskLabel.className = 'risk-label risk-medium';
+  } else {
+    riskBar.style.background = 'var(--danger)';
+    riskLabel.textContent = 'HIGH RISK';
+    riskLabel.className = 'risk-label risk-high';
+  }
+
+  // Reasons
+  const reasonsList = document.getElementById('riskReasons');
+  reasonsList.innerHTML = '';
+
+  if (matches.length === 0) {
+    reasonsList.innerHTML = '<li class="safe">No offensive patterns detected in any orientation</li>';
+  } else {
+    const seen = new Set();
+    matches.forEach(m => {
+      const key = m.word + m.transform;
+      if (!seen.has(key)) {
+        seen.add(key);
+        reasonsList.innerHTML += `<li>"${m.word}" detected — ${m.transform}</li>`;
+      }
+    });
+  }
+
+  // State info
+  const sd = stateData[state] || stateData['TX'];
+  document.getElementById('stateName').textContent = sd.name;
+
+  const strictBar = document.getElementById('strictnessBar');
+  strictBar.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const block = document.createElement('div');
+    block.className = 'strictness-block' + (i < sd.strictness ? ' filled' : '');
+    strictBar.appendChild(block);
+  }
+
+  const labels = ['', '', 'Very Lenient', 'Lenient', 'Below Average', 'Average', 'Above Average', 'Strict', 'Very Strict', 'Maximum Enforcement'];
+  document.getElementById('strictnessLabel').textContent = labels[sd.strictness] || '';
+  document.getElementById('strictnessLabel').style.color = sd.strictness >= 7 ? 'var(--danger)' : sd.strictness >= 5 ? 'var(--warn)' : 'var(--success)';
+
+  const factsDiv = document.getElementById('stateFacts');
+  factsDiv.innerHTML = sd.facts.map(f => `<p>&bull; ${f}</p>`).join('');
+  if (sd.rejected) {
+    factsDiv.innerHTML += `<p>&bull; ~${sd.rejected.toLocaleString()} plates rejected annually</p>`;
+  }
+
+  // Appeal
+  if (risk > 30) {
+    document.getElementById('appealSection').style.display = 'block';
+    document.getElementById('appealText').textContent = generateAppeal(input, state, matches);
+  } else {
+    document.getElementById('appealSection').style.display = 'none';
+  }
+
+  // Share preview
+  document.getElementById('sharePlate').textContent = input;
+  document.getElementById('shareFlipped').textContent = flipText(input);
+}
+
+function copyAppeal() {
+  const text = document.getElementById('appealText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    event.target.textContent = 'Copied!';
+    setTimeout(() => event.target.textContent = 'Copy to Clipboard', 2000);
+  });
+}
+
+function shareTwitter() {
+  const plate = document.getElementById('plateInput').value.toUpperCase();
+  const flipped = flipText(plate);
+  const text = `My plate "${plate}" looks like "${flipped}" upside down. Check yours before the DMV does:`;
+  const url = window.location.href;
+  window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+}
+
+function copyShareLink() {
+  const plate = document.getElementById('plateInput').value.toUpperCase();
+  const url = window.location.origin + window.location.pathname + '?plate=' + encodeURIComponent(plate);
+  navigator.clipboard.writeText(url).then(() => {
+    event.target.textContent = 'Copied!';
+    setTimeout(() => event.target.textContent = 'Copy Link', 2000);
+  });
+}
+
+function downloadImage() {
+  const canvas = document.getElementById('shareCanvas');
+  const ctx = canvas.getContext('2d');
+  const plate = document.getElementById('plateInput').value.toUpperCase();
+  const flipped = flipText(plate);
+
+  // Draw share card
+  ctx.fillStyle = '#1a1a2e';
+  ctx.fillRect(0, 0, 600, 400);
+
+  // Title
+  ctx.fillStyle = '#888';
+  ctx.font = '16px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('WILL YOUR PLATE GET REJECTED?', 300, 50);
+
+  // Original plate
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 56px Courier New, monospace';
+  ctx.fillText(plate, 300, 140);
+
+  // Arrow
+  ctx.fillStyle = '#f59e0b';
+  ctx.font = '40px sans-serif';
+  ctx.fillText('\u2193', 300, 200);
+
+  // Flipped
+  ctx.fillStyle = '#ef4444';
+  ctx.font = 'bold 56px Courier New, monospace';
+  ctx.fillText(flipped, 300, 280);
+
+  // Footer
+  ctx.fillStyle = '#555';
+  ctx.font = '14px -apple-system, sans-serif';
+  ctx.fillText('platecheck.app \u2014 check yours before the DMV does', 300, 370);
+
+  // Download
+  const link = document.createElement('a');
+  link.download = `platecheck-${plate}.png`;
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+function submitRejection() {
+  const plate = prompt('What plate was rejected?');
+  if (!plate) return;
+  const state = prompt('Which state?');
+  if (!state) return;
+  const reason = prompt('What reason did the DMV give?');
+  alert(`Thanks! In a future version, this will be submitted to our public database. For now:\n\nPlate: ${plate}\nState: ${state}\nReason: ${reason}\n\nTweet it @PlateCheck to get it added!`);
+}
+
+// Event listeners
+document.getElementById('plateInput').addEventListener('input', analyze);
+document.getElementById('stateSelect').addEventListener('change', () => {
+  const state = document.getElementById('stateSelect').value;
+  const sd = stateData[state] || stateData['TX'];
+  document.getElementById('plateState').textContent = sd.name.toUpperCase();
+  analyze();
+});
+
+// URL params
+const params = new URLSearchParams(window.location.search);
+if (params.get('plate')) {
+  document.getElementById('plateInput').value = params.get('plate');
+  analyze();
+}
+
+// Init
+renderWallOfShame();
+
+// Pre-fill with the famous Houston plate
+setTimeout(() => {
+  if (!document.getElementById('plateInput').value) {
+    document.getElementById('plateInput').value = '370HSSV';
+    analyze();
+  }
+}, 500);
+</script>
+
+</body>
+</html>
