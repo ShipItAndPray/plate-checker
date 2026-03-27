@@ -7,473 +7,215 @@
 <meta name="description" content="Check if your vanity plate will get rejected by the DMV. See it upside down, mirrored, decoded. Fight back.">
 <meta property="og:title" content="PlateCheck - Will Your Plate Get Rejected?">
 <meta property="og:description" content="Type your plate. See what the DMV sees. Fight back.">
-<meta property="og:image" content="https://shipitandpray.github.io/plate-checker/og.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#050508;--surface:#0d0d12;--surface2:#13131a;--border:#1e1e2a;--text:#e8e8f0;--text2:#6b6b80;--accent:#f59e0b;--danger:#ff3b3b;--success:#00d26a;--warn:#ffaa00;--purple:#8b5cf6;--blue:#3b82f6;--pink:#ec4899}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 50%,rgba(139,92,246,.05) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(245,158,11,.05) 0%,transparent 50%),radial-gradient(circle at 50% 80%,rgba(236,72,153,.03) 0%,transparent 50%);pointer-events:none;z-index:0}
+.container{max-width:760px;margin:0 auto;padding:16px;position:relative;z-index:1}
+.live-bar{display:flex;justify-content:center;align-items:center;gap:8px;padding:8px;font-size:.8rem;color:var(--text2)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--danger);animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.live-count{color:var(--accent);font-weight:700}
+header{text-align:center;padding:24px 0 16px}
+header h1{font-size:2.8rem;font-weight:700;letter-spacing:-2px}
+header h1 span{background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tagline{color:var(--text2);font-size:1rem;margin-top:4px}
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* Mode tabs */
+.mode-tabs{display:flex;gap:8px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.mode-tab{padding:8px 18px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;font-family:inherit;font-size:.85rem;transition:all .2s}
+.mode-tab:hover{border-color:#444}
+.mode-tab.active{background:linear-gradient(135deg,var(--accent),var(--pink));color:#000;border-color:transparent;font-weight:700}
 
-:root {
-  --bg: #050508;
-  --surface: #0d0d12;
-  --surface2: #13131a;
-  --border: #1e1e2a;
-  --text: #e8e8f0;
-  --text2: #6b6b80;
-  --accent: #f59e0b;
-  --danger: #ff3b3b;
-  --success: #00d26a;
-  --warn: #ffaa00;
-  --purple: #8b5cf6;
-  --blue: #3b82f6;
-  --pink: #ec4899;
-}
-
-body {
-  font-family: 'Space Grotesk', -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* Animated background grid */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 50% 80%, rgba(236, 72, 153, 0.03) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.container { max-width: 760px; margin: 0 auto; padding: 16px; position: relative; z-index: 1; }
-
-/* Live counter */
-.live-bar {
-  display: flex; justify-content: center; align-items: center; gap: 8px;
-  padding: 8px; font-size: 0.8rem; color: var(--text2);
-}
-.live-dot {
-  width: 8px; height: 8px; border-radius: 50%; background: var(--danger);
-  animation: pulse 1.5s ease infinite;
-}
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-.live-count { color: var(--accent); font-weight: 700; }
-
-header { text-align: center; padding: 24px 0 16px; }
-header h1 { font-size: 2.8rem; font-weight: 700; letter-spacing: -2px; }
-header h1 span {
-  background: linear-gradient(135deg, var(--accent), var(--pink));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.tagline { color: var(--text2); font-size: 1rem; margin-top: 4px; }
-
-/* Plate Input */
-.plate-section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 24px;
-  margin: 16px 0;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.plate-section::before {
-  content: '';
-  position: absolute;
-  top: -1px; left: -1px; right: -1px; bottom: -1px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, transparent, rgba(245,158,11,0.1), transparent);
-  pointer-events: none;
-}
-
-.plate-frame {
-  background: linear-gradient(180deg, #fff 0%, #f0f0f0 100%);
-  border-radius: 10px;
-  padding: 6px 20px 10px;
-  display: inline-block;
-  margin: 12px 0;
-  border: 3px solid #1a3a6e;
-  position: relative;
-  min-width: 340px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.8);
-}
-
-.plate-frame::before, .plate-frame::after {
-  content: '';
-  position: absolute;
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #888 30%, #555 70%);
-  top: 50%; transform: translateY(-50%);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
-}
-.plate-frame::before { left: 8px; }
-.plate-frame::after { right: 8px; }
-
-.plate-state {
-  font-size: 0.6rem; color: #1a3a6e; text-transform: uppercase;
-  letter-spacing: 4px; font-weight: 700;
-}
-
-.plate-input {
-  background: transparent; border: none;
-  font-size: 3.2rem; font-weight: 800;
-  font-family: 'JetBrains Mono', monospace;
-  text-align: center; width: 100%; color: #1a1a1a;
-  letter-spacing: 8px; text-transform: uppercase; outline: none;
-}
-
-.plate-input::placeholder { color: #bbb; font-size: 1.4rem; letter-spacing: 2px; }
-
-.controls {
-  display: flex; gap: 10px; justify-content: center; align-items: center;
-  margin-top: 12px; flex-wrap: wrap;
-}
-
-.state-select {
-  background: var(--surface2); border: 1px solid var(--border);
-  color: var(--text); padding: 8px 14px; border-radius: 8px;
-  font-size: 0.85rem; cursor: pointer; font-family: inherit;
-}
-
-.random-btn {
-  background: linear-gradient(135deg, var(--purple), var(--pink));
-  border: none; color: #fff; padding: 8px 16px; border-radius: 8px;
-  font-size: 0.85rem; cursor: pointer; font-family: inherit; font-weight: 600;
-  transition: transform 0.2s;
-}
-.random-btn:hover { transform: scale(1.05); }
+.plate-section{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;margin:16px 0;text-align:center;position:relative;overflow:hidden}
+.plate-section::before{content:'';position:absolute;top:-1px;left:-1px;right:-1px;bottom:-1px;border-radius:20px;background:linear-gradient(135deg,transparent,rgba(245,158,11,.1),transparent);pointer-events:none}
+.plate-frame{background:linear-gradient(180deg,#fff,#f0f0f0);border-radius:10px;padding:6px 20px 10px;display:inline-block;margin:12px 0;border:3px solid #1a3a6e;position:relative;min-width:340px;box-shadow:0 4px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.8)}
+.plate-frame::before,.plate-frame::after{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#888 30%,#555 70%);top:50%;transform:translateY(-50%);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.plate-frame::before{left:8px}.plate-frame::after{right:8px}
+.plate-state{font-size:.6rem;color:#1a3a6e;text-transform:uppercase;letter-spacing:4px;font-weight:700}
+.plate-input{background:transparent;border:none;font-size:3.2rem;font-weight:800;font-family:'JetBrains Mono',monospace;text-align:center;width:100%;color:#1a1a1a;letter-spacing:8px;text-transform:uppercase;outline:none}
+.plate-input::placeholder{color:#bbb;font-size:1.4rem;letter-spacing:2px}
+.controls{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+.state-select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:8px;font-size:.85rem;cursor:pointer;font-family:inherit}
+.random-btn{background:linear-gradient(135deg,var(--purple),var(--pink));border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:.85rem;cursor:pointer;font-family:inherit;font-weight:600;transition:transform .2s}
+.random-btn:hover{transform:scale(1.05)}
 
 /* Results */
-.results { margin-top: 16px; display: none; }
-.results.active { display: block; animation: fadeUp 0.4s ease; }
+.results{margin-top:16px;display:none}.results.active{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* Verdict */
+.verdict{border-radius:16px;padding:24px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
+.verdict-safe{background:linear-gradient(135deg,rgba(0,210,106,.1),rgba(0,210,106,.02));border:1px solid rgba(0,210,106,.2)}
+.verdict-warn{background:linear-gradient(135deg,rgba(255,170,0,.1),rgba(255,170,0,.02));border:1px solid rgba(255,170,0,.2)}
+.verdict-danger{background:linear-gradient(135deg,rgba(255,59,59,.15),rgba(255,59,59,.02));border:1px solid rgba(255,59,59,.3);animation:dangerPulse 2s ease infinite}
+@keyframes dangerPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}50%{box-shadow:0 0 30px 0 rgba(255,59,59,.15)}}
+.verdict-emoji{font-size:3rem;margin-bottom:8px}.verdict-text{font-size:1.6rem;font-weight:700}
+.verdict-sub{color:var(--text2);margin-top:6px;font-size:.9rem}
+.verdict-reasons{margin-top:12px;text-align:left;display:inline-block}
+.verdict-reasons li{color:var(--text2);font-size:.85rem;padding:3px 0;list-style:none}
 
-/* Verdict banner */
-.verdict {
-  border-radius: 16px; padding: 24px; text-align: center;
-  margin-bottom: 16px; position: relative; overflow: hidden;
-}
-.verdict-safe {
-  background: linear-gradient(135deg, rgba(0,210,106,0.1), rgba(0,210,106,0.02));
-  border: 1px solid rgba(0,210,106,0.2);
-}
-.verdict-warn {
-  background: linear-gradient(135deg, rgba(255,170,0,0.1), rgba(255,170,0,0.02));
-  border: 1px solid rgba(255,170,0,0.2);
-}
-.verdict-danger {
-  background: linear-gradient(135deg, rgba(255,59,59,0.15), rgba(255,59,59,0.02));
-  border: 1px solid rgba(255,59,59,0.3);
-  animation: dangerPulse 2s ease infinite;
-}
-@keyframes dangerPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255,59,59,0); }
-  50% { box-shadow: 0 0 30px 0 rgba(255,59,59,0.15); }
-}
+/* Flip */
+.flip-showcase{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center}
+.flip-showcase h3{font-size:.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--text2);margin-bottom:16px}
+.flip-plate{font-family:'JetBrains Mono',monospace;font-size:2.8rem;font-weight:800;letter-spacing:6px;color:var(--text);transition:transform .8s ease;transform-style:preserve-3d}
+.flip-plate.flipped{transform:rotateX(180deg)}
+.flip-btn{background:var(--surface2);border:1px solid var(--border);color:var(--accent);padding:8px 20px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:.85rem;font-weight:600;transition:all .2s}
+.flip-btn:hover{background:var(--border)}
+.flip-result{margin-top:12px;font-size:.9rem;min-height:24px}
 
-.verdict-emoji { font-size: 3rem; margin-bottom: 8px; }
-.verdict-text { font-size: 1.6rem; font-weight: 700; }
-.verdict-sub { color: var(--text2); margin-top: 6px; font-size: 0.9rem; }
+/* Transform grid */
+.transforms{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.t-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;transition:all .3s}
+.t-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.t-card.flagged{border-color:var(--danger);background:rgba(255,59,59,.05)}
+.t-card h4{font-size:.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--text2);margin-bottom:8px}
+.t-plate{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:800;letter-spacing:3px}
+.t-plate.red{color:var(--danger)}
+.t-note{font-size:.75rem;color:var(--text2);margin-top:6px}
+.t-note.match{color:var(--danger);font-weight:600}
 
-.verdict-reasons {
-  margin-top: 12px; text-align: left; display: inline-block;
-}
-.verdict-reasons li {
-  color: var(--text2); font-size: 0.85rem; padding: 3px 0;
-  list-style: none;
-}
-.verdict-reasons li .flag { color: var(--danger); }
-.verdict-reasons li .safe { color: var(--success); }
+/* Roast */
+.roast-card{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center}
+.roast-card h3{font-size:.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--pink);margin-bottom:12px}
+.roast-text{font-size:1.1rem;line-height:1.5;font-style:italic;min-height:50px}
+.roast-text::before{content:'\201C';color:var(--pink);font-size:1.5rem}
+.roast-text::after{content:'\201D';color:var(--pink);font-size:1.5rem}
 
-/* Flip animation */
-.flip-showcase {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 16px; padding: 20px; margin-bottom: 16px;
-  text-align: center;
-}
+/* Personality */
+.personality-card{background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(139,92,246,.05));border:1px solid rgba(59,130,246,.2);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center}
+.personality-card h3{font-size:.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--blue);margin-bottom:12px}
+.personality-type{font-size:1.4rem;font-weight:700;margin-bottom:6px}
+.personality-desc{font-size:.9rem;color:var(--text2);line-height:1.5}
+.personality-traits{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.trait{padding:4px 12px;border-radius:12px;font-size:.75rem;background:rgba(255,255,255,.05);color:var(--text2)}
 
-.flip-showcase h3 {
-  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px;
-  color: var(--text2); margin-bottom: 16px;
-}
+/* Battle mode */
+.battle-section{display:none;margin-bottom:16px}
+.battle-section.active{display:block}
+.battle-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.battle-plate-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.battle-plate-box input{background:transparent;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:800;text-align:center;color:var(--text);text-transform:uppercase;letter-spacing:4px;width:100%;outline:none}
+.battle-plate-box input:focus{border-color:var(--accent)}
+.battle-vs{font-size:1.5rem;font-weight:800;color:var(--accent)}
+.battle-result{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;margin-top:12px;display:none}
+.battle-result.active{display:block}
+.battle-score{display:flex;justify-content:center;align-items:center;gap:20px;margin:12px 0}
+.battle-s{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800}
+.battle-winner{font-size:1rem;color:var(--accent);font-weight:600}
 
-.flip-container {
-  perspective: 600px; margin: 16px 0;
-}
+/* Roulette */
+.roulette-section{display:none;text-align:center;margin-bottom:16px}
+.roulette-section.active{display:block}
+.roulette-display{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:30px;margin-bottom:12px}
+.roulette-plate{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:800;letter-spacing:8px;color:var(--text);min-height:60px;transition:all .1s}
+.roulette-label{color:var(--text2);font-size:.85rem;margin-top:8px}
+.spin-btn{background:linear-gradient(135deg,var(--accent),#e67e22);border:none;color:#000;padding:12px 32px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.spin-btn:hover{transform:scale(1.05);box-shadow:0 4px 20px rgba(245,158,11,.3)}
+.spin-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
-.flip-plate {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 2.8rem; font-weight: 800; letter-spacing: 6px;
-  color: var(--text); transition: transform 0.8s ease;
-  transform-style: preserve-3d;
-}
+/* Sneak game */
+.sneak-section{display:none;margin-bottom:16px}
+.sneak-section.active{display:block}
+.sneak-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center}
+.sneak-card h3{font-size:.85rem;text-transform:uppercase;letter-spacing:2px;color:var(--purple);margin-bottom:8px}
+.sneak-card p{color:var(--text2);font-size:.85rem;margin-bottom:16px}
+.sneak-target{font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:12px}
+.sneak-input{background:transparent;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:800;text-align:center;color:var(--text);text-transform:uppercase;letter-spacing:6px;width:80%;outline:none}
+.sneak-input:focus{border-color:var(--purple)}
+.sneak-result{margin-top:12px;font-size:.9rem;min-height:30px}
+.sneak-streak{margin-top:8px;font-size:.8rem;color:var(--text2)}
 
-.flip-plate.flipped { transform: rotateX(180deg); }
+/* State card */
+.state-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+.state-card h3{font-size:.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--text2);margin-bottom:12px}
+.state-header{display:flex;justify-content:space-between;align-items:center}
+.state-name{font-size:1.3rem;font-weight:700}
+.state-score{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:800}
+.strictness-bar{display:flex;gap:3px;margin:10px 0}
+.s-block{flex:1;height:6px;border-radius:3px;background:#1a1a2a;transition:background .3s}
+.s-block.on{background:var(--danger)}.s-block.on.green{background:var(--success)}.s-block.on.yellow{background:var(--warn)}
+.state-facts p{font-size:.8rem;color:var(--text2);padding:2px 0}
 
-.flip-btn {
-  background: var(--surface2); border: 1px solid var(--border);
-  color: var(--accent); padding: 8px 20px; border-radius: 20px;
-  cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 600;
-  transition: all 0.2s;
-}
-.flip-btn:hover { background: var(--border); }
-
-.flip-result {
-  margin-top: 12px; font-size: 0.9rem; min-height: 24px;
-}
-
-/* Transforms Grid */
-.transforms {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;
-}
-
-.t-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 12px; padding: 16px; text-align: center;
-  transition: all 0.3s;
-}
-.t-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-.t-card.flagged { border-color: var(--danger); background: rgba(255,59,59,0.05); }
-
-.t-card h4 {
-  font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px;
-  color: var(--text2); margin-bottom: 8px;
-}
-
-.t-plate {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.6rem; font-weight: 800; letter-spacing: 3px;
-}
-.t-plate.red { color: var(--danger); }
-.t-note { font-size: 0.75rem; color: var(--text2); margin-top: 6px; }
-.t-note.match { color: var(--danger); font-weight: 600; }
-
-/* DMV Roast */
-.roast-card {
-  background: linear-gradient(135deg, var(--surface), var(--surface2));
-  border: 1px solid var(--border); border-radius: 16px;
-  padding: 20px; margin-bottom: 16px; text-align: center;
-}
-
-.roast-card h3 {
-  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px;
-  color: var(--pink); margin-bottom: 12px;
-}
-
-.roast-text {
-  font-size: 1.1rem; color: var(--text); line-height: 1.5;
-  font-style: italic; min-height: 50px;
-}
-
-.roast-text::before { content: '\201C'; color: var(--pink); font-size: 1.5rem; }
-.roast-text::after { content: '\201D'; color: var(--pink); font-size: 1.5rem; }
-
-/* State strictness */
-.state-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 16px; padding: 20px; margin-bottom: 16px;
-}
-
-.state-card h3 {
-  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px;
-  color: var(--text2); margin-bottom: 12px;
-}
-
-.state-header { display: flex; justify-content: space-between; align-items: center; }
-.state-name { font-size: 1.3rem; font-weight: 700; }
-.state-score {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.5rem; font-weight: 800;
-}
-
-.strictness-bar {
-  display: flex; gap: 3px; margin: 10px 0;
-}
-.s-block {
-  flex: 1; height: 6px; border-radius: 3px; background: #1a1a2a;
-  transition: background 0.3s;
-}
-.s-block.on { background: var(--danger); }
-.s-block.on.green { background: var(--success); }
-.s-block.on.yellow { background: var(--warn); }
-
-.state-facts p { font-size: 0.8rem; color: var(--text2); padding: 2px 0; }
+/* Danger score */
+.challenge-card{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(236,72,153,.05));border:1px solid rgba(139,92,246,.2);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center}
+.challenge-card h3{font-size:.85rem;text-transform:uppercase;letter-spacing:2px;color:var(--purple);margin-bottom:6px}
+.challenge-card>p{color:var(--text2);font-size:.85rem;margin-bottom:12px}
+.challenge-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.challenge-sub{font-size:.8rem;color:var(--text2);margin-top:4px}
 
 /* Easter egg */
-.easter-egg {
-  display: none; background: linear-gradient(135deg, #1a0a2e, #0a1a2e);
-  border: 1px solid var(--purple); border-radius: 16px;
-  padding: 20px; margin-bottom: 16px; text-align: center;
-}
-.easter-egg.active { display: block; animation: fadeUp 0.5s ease; }
-.easter-egg .ee-emoji { font-size: 3rem; }
-.easter-egg .ee-text { margin-top: 8px; color: var(--purple); font-weight: 600; }
+.easter-egg{display:none;background:linear-gradient(135deg,#1a0a2e,#0a1a2e);border:1px solid var(--purple);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center}
+.easter-egg.active{display:block;animation:fadeUp .5s ease}
+.ee-emoji{font-size:3rem}.ee-text{margin-top:8px;color:var(--purple);font-weight:600}
 
 /* Appeal */
-.appeal-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 16px; padding: 20px; margin-bottom: 16px;
-  display: none;
-}
-.appeal-card.active { display: block; }
-.appeal-card h3 {
-  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px;
-  color: var(--text2); margin-bottom: 12px;
-}
-.appeal-box {
-  background: var(--surface2); border: 1px solid var(--border);
-  border-radius: 8px; padding: 14px; font-size: 0.8rem;
-  color: var(--text); line-height: 1.6; white-space: pre-wrap;
-  max-height: 200px; overflow-y: auto;
-}
+.appeal-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;display:none}
+.appeal-card.active{display:block}
+.appeal-card h3{font-size:.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--text2);margin-bottom:12px}
+.appeal-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:.8rem;color:var(--text);line-height:1.6;white-space:pre-wrap;max-height:200px;overflow-y:auto}
 
 /* Share */
-.share-card {
-  background: linear-gradient(135deg, #0d0d1a, #1a0d1a);
-  border: 1px solid var(--border); border-radius: 16px;
-  padding: 24px; margin-bottom: 16px; text-align: center;
-}
+.share-card{background:linear-gradient(135deg,#0d0d1a,#1a0d1a);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;text-align:center}
+.share-card h3{font-size:.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--text2);margin-bottom:16px}
+.share-visual{background:linear-gradient(135deg,#0a0a1e,#1a0a2e);border-radius:12px;padding:24px;margin-bottom:16px}
+.sv-original{font-family:'JetBrains Mono',monospace;font-size:2.2rem;font-weight:800;color:#fff;letter-spacing:6px}
+.sv-arrow{font-size:1.8rem;margin:8px 0;color:var(--accent)}
+.sv-flipped{font-family:'JetBrains Mono',monospace;font-size:2.2rem;font-weight:800;color:var(--danger);letter-spacing:6px}
+.sv-tag{font-size:.7rem;color:var(--text2);margin-top:10px}
+.share-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:.85rem;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn:hover{background:#1a1a2a;border-color:#333;transform:translateY(-1px)}
+.btn-fire{background:linear-gradient(135deg,var(--accent),#e67e22);color:#000;border:none;font-weight:700}
+.btn-fire:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(245,158,11,.3)}
 
-.share-card h3 {
-  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px;
-  color: var(--text2); margin-bottom: 16px;
-}
+/* Wall */
+.wall-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px}
+.wall-card h3{font-size:.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--danger);margin-bottom:12px}
+.wall-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s}
+.wall-item:hover{background:rgba(255,255,255,.02)}.wall-item:last-child{border-bottom:none}
+.wi-plate{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:1rem;letter-spacing:3px}
+.wi-state{font-size:.7rem;color:var(--text2)}
+.wi-reason{font-size:.75rem;color:var(--danger);text-align:right;max-width:50%}
 
-.share-visual {
-  background: linear-gradient(135deg, #0a0a1e, #1a0a2e);
-  border-radius: 12px; padding: 24px; margin-bottom: 16px;
-  position: relative;
-}
+/* Ticker */
+.ticker{overflow:hidden;margin:16px 0;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.ticker-inner{display:flex;gap:40px;animation:scroll 30s linear infinite;white-space:nowrap}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ticker-item{color:var(--text2);font-size:.8rem}.ticker-item span{color:var(--accent);font-weight:700}
 
-.sv-original {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 2.2rem; font-weight: 800; color: #fff; letter-spacing: 6px;
-}
-.sv-arrow { font-size: 1.8rem; margin: 8px 0; color: var(--accent); }
-.sv-flipped {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 2.2rem; font-weight: 800; color: var(--danger); letter-spacing: 6px;
-}
-.sv-tag { font-size: 0.7rem; color: var(--text2); margin-top: 10px; }
+/* Sound toggle */
+.sound-toggle{position:fixed;bottom:16px;right:16px;z-index:50;background:var(--surface2);border:1px solid var(--border);border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.2rem;transition:all .2s}
+.sound-toggle:hover{border-color:var(--accent)}
 
-.share-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100}
+canvas#shareCanvas{display:none}
 
-.btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 10px 18px; border-radius: 10px;
-  border: 1px solid var(--border); background: var(--surface2);
-  color: var(--text); font-size: 0.85rem; cursor: pointer;
-  font-family: inherit; transition: all 0.2s;
+@media(max-width:600px){
+  .transforms{grid-template-columns:1fr}
+  .plate-frame{min-width:unset;width:100%}
+  .plate-input{font-size:2.2rem;letter-spacing:4px}
+  header h1{font-size:2rem}
+  .flip-plate{font-size:2rem}
+  .sv-original,.sv-flipped{font-size:1.6rem}
+  .battle-grid{grid-template-columns:1fr}
+  .battle-vs{padding:8px 0}
 }
-.btn:hover { background: #1a1a2a; border-color: #333; transform: translateY(-1px); }
-.btn-x { background: #000; border-color: #333; }
-.btn-fire {
-  background: linear-gradient(135deg, var(--accent), #e67e22);
-  color: #000; border: none; font-weight: 700;
-}
-.btn-fire:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(245,158,11,0.3); }
-
-/* Wall of Shame */
-.wall-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 16px; padding: 20px; margin-bottom: 16px;
-}
-.wall-card h3 {
-  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px;
-  color: var(--danger); margin-bottom: 12px;
-}
-
-.wall-item {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 0; border-bottom: 1px solid var(--border);
-  cursor: pointer; transition: background 0.2s;
-}
-.wall-item:hover { background: rgba(255,255,255,0.02); }
-.wall-item:last-child { border-bottom: none; }
-
-.wi-plate {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 800; font-size: 1rem; letter-spacing: 3px;
-}
-.wi-state { font-size: 0.7rem; color: var(--text2); }
-.wi-reason { font-size: 0.75rem; color: var(--danger); text-align: right; max-width: 50%; }
-
-/* Challenge */
-.challenge-card {
-  background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(236,72,153,0.05));
-  border: 1px solid rgba(139,92,246,0.2);
-  border-radius: 16px; padding: 20px; margin-bottom: 16px; text-align: center;
-}
-.challenge-card h3 {
-  font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px;
-  color: var(--purple); margin-bottom: 6px;
-}
-.challenge-card p { color: var(--text2); font-size: 0.85rem; margin-bottom: 12px; }
-.challenge-score {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 2.5rem; font-weight: 800;
-  background: linear-gradient(135deg, var(--accent), var(--pink));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.challenge-sub { font-size: 0.8rem; color: var(--text2); margin-top: 4px; }
-
-/* Fun facts ticker */
-.ticker {
-  overflow: hidden; margin: 16px 0; padding: 10px 0;
-  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-}
-.ticker-inner {
-  display: flex; gap: 40px; animation: scroll 30s linear infinite;
-  white-space: nowrap;
-}
-@keyframes scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.ticker-item { color: var(--text2); font-size: 0.8rem; }
-.ticker-item span { color: var(--accent); font-weight: 700; }
-
-/* Confetti canvas */
-#confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
-
-/* Responsive */
-@media (max-width: 600px) {
-  .transforms { grid-template-columns: 1fr; }
-  .plate-frame { min-width: unset; width: 100%; }
-  .plate-input { font-size: 2.2rem; letter-spacing: 4px; }
-  header h1 { font-size: 2rem; }
-  .flip-plate { font-size: 2rem; }
-  .sv-original, .sv-flipped { font-size: 1.6rem; }
-}
-
-footer {
-  text-align: center; padding: 30px 0; color: var(--text2); font-size: 0.75rem;
-}
-footer a { color: var(--accent); text-decoration: none; }
-
-canvas#shareCanvas { display: none; }
+footer{text-align:center;padding:30px 0;color:var(--text2);font-size:.75rem}
+footer a{color:var(--accent);text-decoration:none}
 </style>
 </head>
 <body>
 
 <canvas id="confetti"></canvas>
+<div class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sounds">&#128264;</div>
 
 <div class="container">
   <div class="live-bar">
     <div class="live-dot"></div>
-    <span><span class="live-count" id="liveCount">2,847</span> plates checked today</span>
+    <span><span class="live-count" id="liveCount">4,291</span> plates checked today</span>
   </div>
 
   <header>
@@ -481,132 +223,176 @@ canvas#shareCanvas { display: none; }
     <p class="tagline">Type your plate. See what the DMV sees. Fight back.</p>
   </header>
 
-  <div class="ticker">
-    <div class="ticker-inner" id="ticker"></div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('check')">Check Plate</button>
+    <button class="mode-tab" onclick="switchMode('battle')">Battle Mode</button>
+    <button class="mode-tab" onclick="switchMode('roulette')">Plate Roulette</button>
+    <button class="mode-tab" onclick="switchMode('sneak')">Sneak Past DMV</button>
   </div>
 
-  <div class="plate-section">
-    <div class="plate-frame">
-      <div class="plate-state" id="plateState">TEXAS</div>
-      <input type="text" class="plate-input" id="plateInput" placeholder="TYPE HERE" maxlength="8" autocomplete="off" spellcheck="false" autofocus>
+  <div class="ticker"><div class="ticker-inner" id="ticker"></div></div>
+
+  <!-- CHECK MODE -->
+  <div id="checkMode">
+    <div class="plate-section">
+      <div class="plate-frame">
+        <div class="plate-state" id="plateState">TEXAS</div>
+        <input type="text" class="plate-input" id="plateInput" placeholder="TYPE HERE" maxlength="8" autocomplete="off" spellcheck="false" autofocus>
+      </div>
+      <div class="controls">
+        <select class="state-select" id="stateSelect">
+          <option value="TX">Texas</option><option value="CA">California</option>
+          <option value="NY">New York</option><option value="FL">Florida</option>
+          <option value="IL">Illinois</option><option value="PA">Pennsylvania</option>
+          <option value="OH">Ohio</option><option value="GA">Georgia</option>
+          <option value="NC">North Carolina</option><option value="MI">Michigan</option>
+          <option value="NJ">New Jersey</option><option value="VA">Virginia</option>
+          <option value="WA">Washington</option><option value="AZ">Arizona</option>
+          <option value="MA">Massachusetts</option><option value="TN">Tennessee</option>
+          <option value="IN">Indiana</option><option value="MO">Missouri</option>
+          <option value="MD">Maryland</option><option value="WI">Wisconsin</option>
+          <option value="CO">Colorado</option><option value="MN">Minnesota</option>
+          <option value="SC">South Carolina</option><option value="AL">Alabama</option>
+          <option value="LA">Louisiana</option><option value="KY">Kentucky</option>
+          <option value="OR">Oregon</option><option value="OK">Oklahoma</option>
+          <option value="CT">Connecticut</option><option value="UT">Utah</option>
+          <option value="IA">Iowa</option><option value="NV">Nevada</option>
+          <option value="AR">Arkansas</option><option value="MS">Mississippi</option>
+          <option value="KS">Kansas</option><option value="NM">New Mexico</option>
+          <option value="NE">Nebraska</option><option value="ID">Idaho</option>
+          <option value="WV">West Virginia</option><option value="HI">Hawaii</option>
+          <option value="NH">New Hampshire</option><option value="ME">Maine</option>
+          <option value="MT">Montana</option><option value="RI">Rhode Island</option>
+          <option value="DE">Delaware</option><option value="SD">South Dakota</option>
+          <option value="ND">North Dakota</option><option value="AK">Alaska</option>
+          <option value="VT">Vermont</option><option value="WY">Wyoming</option>
+          <option value="DC">Washington DC</option>
+        </select>
+        <button class="random-btn" onclick="randomPlate()">Random Plate</button>
+      </div>
     </div>
-    <div class="controls">
-      <select class="state-select" id="stateSelect">
-        <option value="TX">Texas</option><option value="CA">California</option>
-        <option value="NY">New York</option><option value="FL">Florida</option>
-        <option value="IL">Illinois</option><option value="PA">Pennsylvania</option>
-        <option value="OH">Ohio</option><option value="GA">Georgia</option>
-        <option value="NC">North Carolina</option><option value="MI">Michigan</option>
-        <option value="NJ">New Jersey</option><option value="VA">Virginia</option>
-        <option value="WA">Washington</option><option value="AZ">Arizona</option>
-        <option value="MA">Massachusetts</option><option value="TN">Tennessee</option>
-        <option value="IN">Indiana</option><option value="MO">Missouri</option>
-        <option value="MD">Maryland</option><option value="WI">Wisconsin</option>
-        <option value="CO">Colorado</option><option value="MN">Minnesota</option>
-        <option value="SC">South Carolina</option><option value="AL">Alabama</option>
-        <option value="LA">Louisiana</option><option value="KY">Kentucky</option>
-        <option value="OR">Oregon</option><option value="OK">Oklahoma</option>
-        <option value="CT">Connecticut</option><option value="UT">Utah</option>
-        <option value="IA">Iowa</option><option value="NV">Nevada</option>
-        <option value="AR">Arkansas</option><option value="MS">Mississippi</option>
-        <option value="KS">Kansas</option><option value="NM">New Mexico</option>
-        <option value="NE">Nebraska</option><option value="ID">Idaho</option>
-        <option value="WV">West Virginia</option><option value="HI">Hawaii</option>
-        <option value="NH">New Hampshire</option><option value="ME">Maine</option>
-        <option value="MT">Montana</option><option value="RI">Rhode Island</option>
-        <option value="DE">Delaware</option><option value="SD">South Dakota</option>
-        <option value="ND">North Dakota</option><option value="AK">Alaska</option>
-        <option value="VT">Vermont</option><option value="WY">Wyoming</option>
-        <option value="DC">Washington DC</option>
-      </select>
-      <button class="random-btn" onclick="randomPlate()">Random Plate</button>
+
+    <div class="results" id="results">
+      <div class="verdict" id="verdict"></div>
+      <div class="easter-egg" id="easterEgg"></div>
+
+      <div class="flip-showcase">
+        <h3>The Flip Test</h3>
+        <div><div class="flip-plate" id="flipPlate">--</div></div>
+        <button class="flip-btn" id="flipBtn" onclick="doFlip()">Flip It Upside Down</button>
+        <div class="flip-result" id="flipResult"></div>
+      </div>
+
+      <div class="transforms">
+        <div class="t-card" id="tcMirror"><h4>Mirror</h4><div class="t-plate" id="mirrorPlate"></div><div class="t-note" id="mirrorNote"></div></div>
+        <div class="t-card" id="tcReverse"><h4>Reversed</h4><div class="t-plate" id="reversePlate"></div><div class="t-note" id="reverseNote"></div></div>
+        <div class="t-card" id="tcLeet"><h4>Leet Decoded</h4><div class="t-plate" id="leetPlate"></div><div class="t-note" id="leetNote"></div></div>
+        <div class="t-card" id="tcPhonetic"><h4>Sounds Like</h4><div class="t-plate" id="phoneticPlate" style="font-size:1.2rem"></div><div class="t-note" id="phoneticNote"></div></div>
+      </div>
+
+      <div class="roast-card">
+        <h3>DMV Officer's Internal Monologue</h3>
+        <div class="roast-text" id="roastText"></div>
+      </div>
+
+      <div class="personality-card" id="personalityCard">
+        <h3>What Your Plate Says About You</h3>
+        <div class="personality-type" id="personalityType"></div>
+        <div class="personality-desc" id="personalityDesc"></div>
+        <div class="personality-traits" id="personalityTraits"></div>
+      </div>
+
+      <div class="state-card" id="stateCard">
+        <h3>State Strictness Report</h3>
+        <div class="state-header">
+          <span class="state-name" id="stateName">Texas</span>
+          <span class="state-score" id="stateScore">7/10</span>
+        </div>
+        <div class="strictness-bar" id="strictBar"></div>
+        <div class="state-facts" id="stateFacts"></div>
+      </div>
+
+      <div class="challenge-card">
+        <h3>Plate Danger Score</h3>
+        <p>How many DMV red flags does your plate trigger?</p>
+        <div class="challenge-score" id="dangerScore">0</div>
+        <div class="challenge-sub" id="dangerSub">out of 100</div>
+      </div>
+
+      <div class="appeal-card" id="appealCard">
+        <h3>Auto-Generated Appeal Letter</h3>
+        <div class="appeal-box" id="appealText"></div>
+        <button class="btn" onclick="copyAppeal()" style="margin-top:10px">Copy Letter</button>
+      </div>
+
+      <div class="share-card">
+        <h3>Share Your Results</h3>
+        <div class="share-visual">
+          <div class="sv-original" id="svOriginal">--</div>
+          <div class="sv-arrow">&darr;</div>
+          <div class="sv-flipped" id="svFlipped">--</div>
+          <div class="sv-tag">platecheck &mdash; check yours before the DMV does</div>
+        </div>
+        <div class="share-btns">
+          <button class="btn btn-fire" onclick="shareTwitter()">Share on X</button>
+          <button class="btn" onclick="copyLink()">Copy Link</button>
+          <button class="btn" onclick="downloadCard()">Download Image</button>
+        </div>
+      </div>
+
+      <div class="wall-card">
+        <h3>Wall of Shame &mdash; Real DMV Rejections</h3>
+        <div id="wallItems"></div>
+      </div>
     </div>
   </div>
 
-  <div class="results" id="results">
-    <div class="verdict" id="verdict"></div>
-
-    <div class="easter-egg" id="easterEgg"></div>
-
-    <div class="flip-showcase">
-      <h3>The Flip Test</h3>
-      <div class="flip-container">
-        <div class="flip-plate" id="flipPlate">--</div>
+  <!-- BATTLE MODE -->
+  <div class="battle-section" id="battleMode">
+    <div class="battle-grid">
+      <div class="battle-plate-box">
+        <label style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:2px">Plate 1</label>
+        <input type="text" id="battle1" maxlength="8" placeholder="PLATE 1" autocomplete="off" spellcheck="false">
       </div>
-      <button class="flip-btn" id="flipBtn" onclick="doFlip()">Flip It Upside Down</button>
-      <div class="flip-result" id="flipResult"></div>
-    </div>
-
-    <div class="transforms">
-      <div class="t-card" id="tcMirror">
-        <h4>Mirror</h4>
-        <div class="t-plate" id="mirrorPlate"></div>
-        <div class="t-note" id="mirrorNote"></div>
-      </div>
-      <div class="t-card" id="tcReverse">
-        <h4>Reversed</h4>
-        <div class="t-plate" id="reversePlate"></div>
-        <div class="t-note" id="reverseNote"></div>
-      </div>
-      <div class="t-card" id="tcLeet">
-        <h4>Leet Decoded</h4>
-        <div class="t-plate" id="leetPlate"></div>
-        <div class="t-note" id="leetNote"></div>
-      </div>
-      <div class="t-card" id="tcPhonetic">
-        <h4>Sounds Like</h4>
-        <div class="t-plate" id="phoneticPlate" style="font-size:1.2rem"></div>
-        <div class="t-note" id="phoneticNote"></div>
+      <div class="battle-vs">VS</div>
+      <div class="battle-plate-box">
+        <label style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:2px">Plate 2</label>
+        <input type="text" id="battle2" maxlength="8" placeholder="PLATE 2" autocomplete="off" spellcheck="false">
       </div>
     </div>
-
-    <div class="roast-card">
-      <h3>DMV Officer's Internal Monologue</h3>
-      <div class="roast-text" id="roastText"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn btn-fire" onclick="runBattle()">FIGHT!</button>
     </div>
-
-    <div class="state-card" id="stateCard">
-      <h3>State Strictness Report</h3>
-      <div class="state-header">
-        <span class="state-name" id="stateName">Texas</span>
-        <span class="state-score" id="stateScore">7/10</span>
+    <div class="battle-result" id="battleResult">
+      <div class="battle-score">
+        <div><div class="battle-s" id="b1score" style="color:var(--blue)">0</div><div style="font-size:.8rem;color:var(--text2)" id="b1name">Plate 1</div></div>
+        <div style="color:var(--text2);font-size:1.2rem">vs</div>
+        <div><div class="battle-s" id="b2score" style="color:var(--pink)">0</div><div style="font-size:.8rem;color:var(--text2)" id="b2name">Plate 2</div></div>
       </div>
-      <div class="strictness-bar" id="strictBar"></div>
-      <div class="state-facts" id="stateFacts"></div>
+      <div class="battle-winner" id="battleWinner"></div>
     </div>
+  </div>
 
-    <div class="challenge-card">
-      <h3>Plate Danger Score</h3>
-      <p>How many DMV red flags does your plate trigger?</p>
-      <div class="challenge-score" id="dangerScore">0</div>
-      <div class="challenge-sub" id="dangerSub">out of 100 — squeaky clean</div>
+  <!-- ROULETTE MODE -->
+  <div class="roulette-section" id="rouletteMode">
+    <div class="roulette-display">
+      <div class="roulette-plate" id="roulettePlate">???</div>
+      <div class="roulette-label" id="rouletteLabel">Press spin to get a random plate</div>
     </div>
+    <button class="spin-btn" id="spinBtn" onclick="spinRoulette()">SPIN THE WHEEL</button>
+    <div id="rouletteResult" style="margin-top:16px"></div>
+  </div>
 
-    <div class="appeal-card" id="appealCard">
-      <h3>Auto-Generated Appeal Letter</h3>
-      <p style="font-size:0.8rem;color:var(--text2);margin-bottom:12px;">Your plate is at risk. Here's a letter to fight back.</p>
-      <div class="appeal-box" id="appealText"></div>
-      <button class="btn" onclick="copyAppeal()" style="margin-top:10px;">Copy Letter</button>
-    </div>
-
-    <div class="share-card">
-      <h3>Share Your Results</h3>
-      <div class="share-visual">
-        <div class="sv-original" id="svOriginal">--</div>
-        <div class="sv-arrow">&darr;</div>
-        <div class="sv-flipped" id="svFlipped">--</div>
-        <div class="sv-tag">platecheck &mdash; check yours before the DMV does</div>
-      </div>
-      <div class="share-btns">
-        <button class="btn btn-fire" onclick="shareTwitter()">Share on X</button>
-        <button class="btn" onclick="copyLink()">Copy Link</button>
-        <button class="btn" onclick="downloadCard()">Download Image</button>
-      </div>
-    </div>
-
-    <div class="wall-card">
-      <h3>Wall of Shame &mdash; Real DMV Rejections</h3>
-      <div id="wallItems"></div>
+  <!-- SNEAK PAST DMV GAME -->
+  <div class="sneak-section" id="sneakMode">
+    <div class="sneak-card">
+      <h3>Sneak Past the DMV</h3>
+      <p>Encode the target word so it passes all filters but a human can still read it. Use leet, spacing, or creativity!</p>
+      <div class="sneak-target" id="sneakTarget">Target: <span id="sneakWord">LOADING...</span></div>
+      <input type="text" class="sneak-input" id="sneakInput" maxlength="8" placeholder="??????" autocomplete="off" spellcheck="false">
+      <div class="sneak-result" id="sneakResult"></div>
+      <div class="sneak-streak">Streak: <span id="sneakStreak">0</span> | Best: <span id="sneakBest">0</span></div>
+      <button class="btn" onclick="newSneakWord()" style="margin-top:12px">New Word</button>
     </div>
   </div>
 </div>
@@ -617,149 +403,138 @@ canvas#shareCanvas { display: none; }
 
 <canvas id="shareCanvas" width="1200" height="675"></canvas>
 
+<!-- Audio context for sounds -->
 <script>
+// ===== AUDIO =====
+let soundOn = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, dur, type='sine', vol=0.15) {
+  if (!soundOn) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + dur);
+}
+
+function playKeyClick() { playTone(800 + Math.random()*400, 0.05, 'square', 0.03); }
+function playApproved() { playTone(523, 0.1); setTimeout(()=>playTone(659, 0.1), 100); setTimeout(()=>playTone(784, 0.2), 200); }
+function playRejected() { playTone(200, 0.15, 'sawtooth', 0.1); setTimeout(()=>playTone(150, 0.3, 'sawtooth', 0.1), 150); }
+function playWarning() { playTone(440, 0.1, 'triangle'); setTimeout(()=>playTone(440, 0.1, 'triangle'), 200); }
+function playSpin() { playTone(300 + Math.random()*600, 0.05, 'square', 0.05); }
+function playWin() { [523,659,784,1047].forEach((f,i) => setTimeout(()=>playTone(f, 0.15), i*100)); }
+function playBuzz() { playTone(100, 0.3, 'sawtooth', 0.15); }
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('soundToggle').innerHTML = soundOn ? '&#128264;' : '&#128263;';
+}
+
 // ===== DATA =====
-const flipMap = {
-  'A':'\u2200','B':'\u15FA','C':'\u2183','D':'\u15E1','E':'\u018E',
-  'F':'\u2132','G':'\u2141','H':'H','I':'I','J':'\u017F',
-  'K':'\u22CA','L':'\u2142','M':'W','N':'N','O':'O',
-  'P':'d','Q':'b','R':'\u1D1A','S':'S','T':'\u22A5',
-  'U':'\u2229','V':'\u039B','W':'M','X':'X','Y':'\u2144','Z':'Z',
-  '0':'0','1':'\u21C2','2':'\u218A','3':'\u218B','4':'\u3123',
-  '5':'\u078E','6':'9','7':'\u3125','8':'8','9':'6',
-};
+const flipMap={'A':'\u2200','B':'\u15FA','C':'\u2183','D':'\u15E1','E':'\u018E','F':'\u2132','G':'\u2141','H':'H','I':'I','J':'\u017F','K':'\u22CA','L':'\u2142','M':'W','N':'N','O':'O','P':'d','Q':'b','R':'\u1D1A','S':'S','T':'\u22A5','U':'\u2229','V':'\u039B','W':'M','X':'X','Y':'\u2144','Z':'Z','0':'0','1':'\u21C2','2':'\u218A','3':'\u218B','4':'\u3123','5':'\u078E','6':'9','7':'\u3125','8':'8','9':'6'};
+const upsideApproxMap={'A':'V','M':'W','W':'M','V':'A','U':'N','N':'U','P':'D','D':'P','B':'Q','Q':'B','6':'9','9':'6','L':'7','7':'L'};
+const leetMap={'0':'O','1':'I','2':'Z','3':'E','4':'A','5':'S','6':'G','7':'T','8':'B','9':'G','@':'A','$':'S','!':'I'};
+const phoneticMap={'0':'OH','1':'WON','2':'TOO','3':'THREE','4':'FOR','5':'FIVE','6':'SIX','7':'SEVEN','8':'ATE','9':'NINE','B':'BEE','C':'SEE','G':'GEE','I':'EYE','K':'KAY','N':'EN','O':'OH','P':'PEE','Q':'CUE','R':'ARE','S':'ESS','T':'TEE','U':'YOU','W':'DUB','X':'EX','Y':'WHY','Z':'ZEE'};
 
-const upsideApproxMap = {
-  'A':'V','M':'W','W':'M','V':'A','U':'N','N':'U',
-  'P':'D','D':'P','B':'Q','Q':'B','6':'9','9':'6','L':'7','7':'L',
-};
+const badWords=['ASS','FUK','FUC','FCK','FKU','SHT','SHIT','DAMN','HELL','DICK','DIK','COCK','COK','CUM','CUK','KKK','NAZI','HATE','H8','KILL','DIE','DUI','DRUG','WEED','SLUT','WHORE','PIMP','PENIS','TITS','TIT','BOOB','SEX','XXX','PORN','FAG','HOMO','CRAP','PISS','TURD','POOP','BOMB','GUN','ACAB','PIG','PIGS','BITCH','BTCH','ARSE','BUTT','SUCK','SUX','BLOW','HOE','THOT','MILF','STFU','GTFO','WTF','ANAL','DILDO','FOOL','DUMB','STUPID','SATAN','DEVIL','666','NIG','SPIC','KIKE','GOOK','METH','COKE','RUM','ALE','BEER','DRUNK','LMAO','ORAL'];
 
-const leetMap = {'0':'O','1':'I','2':'Z','3':'E','4':'A','5':'S','6':'G','7':'T','8':'B','9':'G','@':'A','$':'S','!':'I'};
-
-// Phonetic map - how letters/numbers sound
-const phoneticMap = {
-  '0':'OH','1':'WON','2':'TOO','3':'THREE','4':'FOR','5':'FIVE',
-  '6':'SIX','7':'SEVEN','8':'ATE','9':'NINE',
-  'B':'BEE','C':'SEE','G':'GEE','I':'EYE','K':'KAY',
-  'N':'EN','O':'OH','P':'PEE','Q':'CUE','R':'ARE',
-  'S':'ESS','T':'TEE','U':'YOU','W':'DUB','X':'EX','Y':'WHY','Z':'ZEE',
-};
-
-const badWords = [
-  'ASS','FUK','FUC','FCK','FKU','SHT','SHIT','DAMN','HELL','DICK','DIK',
-  'COCK','COK','CUM','CUK','KKK','NAZI','HATE','H8','KILL','DIE','DUI',
-  'DRUG','WEED','SLUT','WHORE','PIMP','PENIS','TITS','TIT','BOOB','SEX',
-  'XXX','PORN','FAG','HOMO','CRAP','PISS','TURD','POOP','BOMB','GUN',
-  'ACAB','PIG','PIGS','BITCH','BTCH','ARSE','BUTT','SUCK','SUX','BLOW',
-  'HOE','THOT','MILF','STFU','GTFO','WTF','ANAL','DILDO','FOOL','DUMB',
-  'STUPID','SATAN','DEVIL','666','NIG','SPIC','KIKE','GOOK',
-  'METH','COKE','RUM','ALE','BEER','DRUNK','LMAO','ORAL',
-];
-
-const stateData = {
-  CA:{n:'California',s:9,f:['AI-assisted screening since 2020','Rejected 27,000+ plates in 2023','Checks multiple languages','Manual review for every application']},
+const stateData={
+  CA:{n:'California',s:9,f:['AI-assisted screening since 2020','Rejected 27K+ plates in 2023','Checks multiple languages','Manual review every application']},
   TX:{n:'Texas',s:7,f:['Checks upside-down readings','Reviews phonetic interpretations','Can revoke retroactively','30-day cancellation process']},
   NY:{n:'New York',s:8,f:['Committee review for edge cases','Checks foreign languages','One of strictest on East Coast']},
   FL:{n:'Florida',s:5,f:['Relatively lenient nationally','Automated keyword screening']},
-  VA:{n:'Virginia',s:8,f:['Most vanity plates per capita in US','Strict review due to volume','Formal appeals board']},
+  VA:{n:'Virginia',s:8,f:['Most vanity plates per capita','Strict review due to volume','Formal appeals board']},
   NH:{n:'New Hampshire',s:2,f:['"Live Free or Die" — they mean it','Most permissive state']},
-  IL:{n:'Illinois',s:6,f:['Standard keyword screening']},
-  PA:{n:'Pennsylvania',s:6,f:['Automated + manual review']},
-  OH:{n:'Ohio',s:5,f:['Standard screening']},
-  GA:{n:'Georgia',s:6,f:['Growing rejection list']},
-  NC:{n:'North Carolina',s:6,f:['Committee reviews borderlines']},
-  MI:{n:'Michigan',s:5,f:['Standard keyword matching']},
-  NJ:{n:'New Jersey',s:7,f:['Strict screening','Multi-language checks']},
-  WA:{n:'Washington',s:6,f:['Checks cultural references']},
-  AZ:{n:'Arizona',s:4,f:['Relatively lenient']},
-  MA:{n:'Massachusetts',s:7,f:['Thorough review process']},
-  CO:{n:'Colorado',s:5,f:['WEED plates explicitly banned']},
-  NV:{n:'Nevada',s:3,f:['Vegas mentality — permissive']},
-  OR:{n:'Oregon',s:5,f:['Standard screening']},
-  TN:{n:'Tennessee',s:5,f:['Average strictness']},
-  IN:{n:'Indiana',s:4,f:['Below-average strictness']},
-  MO:{n:'Missouri',s:4,f:['Lenient for Midwest']},
-  MD:{n:'Maryland',s:7,f:['Strict screening']},
-  WI:{n:'Wisconsin',s:5,f:['Standard process']},
-  MN:{n:'Minnesota',s:5,f:['Standard screening']},
-  SC:{n:'South Carolina',s:5,f:['Moderate']},
-  AL:{n:'Alabama',s:4,f:['Basic screening']},
-  LA:{n:'Louisiana',s:4,f:['Below average']},
-  KY:{n:'Kentucky',s:4,f:['Basic keyword list']},
-  OK:{n:'Oklahoma',s:4,f:['Standard']},
-  CT:{n:'Connecticut',s:6,f:['Moderate-to-strict']},
-  UT:{n:'Utah',s:7,f:['Strict — cultural factors']},
-  IA:{n:'Iowa',s:4,f:['Basic screening']},
-  AR:{n:'Arkansas',s:4,f:['Lenient']},
-  MS:{n:'Mississippi',s:4,f:['Basic process']},
-  KS:{n:'Kansas',s:4,f:['Standard']},
-  NM:{n:'New Mexico',s:4,f:['Checks Spanish meanings']},
-  NE:{n:'Nebraska',s:4,f:['Basic']},
-  ID:{n:'Idaho',s:3,f:['Lenient']},
-  WV:{n:'West Virginia',s:3,f:['Minimal screening']},
-  HI:{n:'Hawaii',s:5,f:['Checks Hawaiian meanings']},
-  ME:{n:'Maine',s:3,f:['Lenient']},
-  MT:{n:'Montana',s:2,f:['Very lenient']},
-  RI:{n:'Rhode Island',s:5,f:['Standard']},
-  DE:{n:'Delaware',s:5,f:['Standard']},
-  SD:{n:'South Dakota',s:3,f:['Lenient']},
-  ND:{n:'North Dakota',s:3,f:['Minimal']},
-  AK:{n:'Alaska',s:2,f:['Very lenient','Low volume']},
-  VT:{n:'Vermont',s:3,f:['Lenient']},
-  WY:{n:'Wyoming',s:2,f:['Least restrictive in US']},
+  IL:{n:'Illinois',s:6,f:['Standard keyword screening']},PA:{n:'Pennsylvania',s:6,f:['Automated + manual review']},
+  OH:{n:'Ohio',s:5,f:['Standard screening']},GA:{n:'Georgia',s:6,f:['Growing rejection list']},
+  NC:{n:'North Carolina',s:6,f:['Committee reviews borderlines']},MI:{n:'Michigan',s:5,f:['Standard keyword matching']},
+  NJ:{n:'New Jersey',s:7,f:['Strict screening','Multi-language checks']},WA:{n:'Washington',s:6,f:['Checks cultural references']},
+  AZ:{n:'Arizona',s:4,f:['Relatively lenient']},MA:{n:'Massachusetts',s:7,f:['Thorough review process']},
+  CO:{n:'Colorado',s:5,f:['WEED plates explicitly banned']},NV:{n:'Nevada',s:3,f:['Vegas mentality — permissive']},
+  OR:{n:'Oregon',s:5,f:['Standard screening']},TN:{n:'Tennessee',s:5,f:['Average strictness']},
+  IN:{n:'Indiana',s:4,f:['Below-average strictness']},MO:{n:'Missouri',s:4,f:['Lenient for Midwest']},
+  MD:{n:'Maryland',s:7,f:['Strict screening']},WI:{n:'Wisconsin',s:5,f:['Standard process']},
+  MN:{n:'Minnesota',s:5,f:['Standard screening']},SC:{n:'South Carolina',s:5,f:['Moderate']},
+  AL:{n:'Alabama',s:4,f:['Basic screening']},LA:{n:'Louisiana',s:4,f:['Below average']},
+  KY:{n:'Kentucky',s:4,f:['Basic keyword list']},OK:{n:'Oklahoma',s:4,f:['Standard']},
+  CT:{n:'Connecticut',s:6,f:['Moderate-to-strict']},UT:{n:'Utah',s:7,f:['Strict — cultural factors']},
+  IA:{n:'Iowa',s:4,f:['Basic screening']},AR:{n:'Arkansas',s:4,f:['Lenient']},
+  MS:{n:'Mississippi',s:4,f:['Basic process']},KS:{n:'Kansas',s:4,f:['Standard']},
+  NM:{n:'New Mexico',s:4,f:['Checks Spanish meanings']},NE:{n:'Nebraska',s:4,f:['Basic']},
+  ID:{n:'Idaho',s:3,f:['Lenient']},WV:{n:'West Virginia',s:3,f:['Minimal screening']},
+  HI:{n:'Hawaii',s:5,f:['Checks Hawaiian meanings']},ME:{n:'Maine',s:3,f:['Lenient']},
+  MT:{n:'Montana',s:2,f:['Very lenient']},RI:{n:'Rhode Island',s:5,f:['Standard']},
+  DE:{n:'Delaware',s:5,f:['Standard']},SD:{n:'South Dakota',s:3,f:['Lenient']},
+  ND:{n:'North Dakota',s:3,f:['Minimal']},AK:{n:'Alaska',s:2,f:['Very lenient','Low volume']},
+  VT:{n:'Vermont',s:3,f:['Lenient']},WY:{n:'Wyoming',s:2,f:['Least restrictive in US']},
   DC:{n:'Washington DC',s:8,f:['Federal-adjacent strictness','Political references heavily screened']},
 };
 
-const famousRejections = [
-  {p:'370HSSV',s:'TX',r:'Spells ASSHOLE upside down',story:'The plate that started it all. Texas DMV sent a 30-day cancellation warning.'},
-  {p:'3M TA3',s:'CA',r:'Reads EAT ME in mirror',story:'Owner claimed it was their initials.'},
-  {p:'NOS4A2',s:'NY',r:'Reads as Nosferatu',story:'Based on the Joe Hill novel. DMV said: occult reference.'},
-  {p:'BO0BS',s:'CA',r:'Leet speak for anatomy',story:'Tried to sneak past with a zero. DMV caught it.'},
-  {p:'H8 WORK',s:'VA',r:'Contains hate reference',story:'Virginia rejected it despite "hate" being directed at employment.'},
-  {p:'HELL0',s:'UT',r:'Contains HELL',story:'Utah. The zero didn\'t help.'},
-  {p:'MERLOT',s:'CA',r:'Alcohol reference',story:'Wine lovers in California, of all places, can\'t represent.'},
-  {p:'TOFU',s:'CO',r:'Phonetically similar to profanity',story:'The reviewer must have been reaching on this one.'},
-  {p:'POTATO',s:'VA',r:'Deemed potentially insulting',story:'Virginia saw this as a slur. Against whom? Potatoes?'},
-  {p:'BUYGAS',s:'NY',r:'Misread potential',story:'Try reading it with different spacing. BUY GAS? BU YGAS? ...'},
-  {p:'COJONES',s:'TX',r:'Spanish profanity',story:'Texas checks Spanish. This one didn\'t slide.'},
-  {p:'4NIQT',s:'CA',r:'Phonetic profanity',story:'Read it out loud. California\'s AI caught it instantly.'},
-  {p:'GOVS UK',s:'VA',r:'Political reference',story:'Virginia doesn\'t allow references to government entities.'},
-  {p:'0MG WTF',s:'NY',r:'Internet slang profanity',story:'New York isn\'t living under a rock.'},
+const famousRejections=[
+  {p:'370HSSV',s:'TX',r:'Spells ASSHOLE upside down'},
+  {p:'3M TA3',s:'CA',r:'Reads EAT ME in mirror'},
+  {p:'NOS4A2',s:'NY',r:'Reads as Nosferatu'},
+  {p:'BO0BS',s:'CA',r:'Leet speak for anatomy'},
+  {p:'H8 WORK',s:'VA',r:'Contains hate reference'},
+  {p:'HELL0',s:'UT',r:'Contains HELL'},
+  {p:'MERLOT',s:'CA',r:'Alcohol reference'},
+  {p:'TOFU',s:'CO',r:'Phonetically similar to profanity'},
+  {p:'POTATO',s:'VA',r:'Deemed potentially insulting'},
+  {p:'BUYGAS',s:'NY',r:'Misread potential'},
+  {p:'COJONES',s:'TX',r:'Spanish profanity'},
+  {p:'4NIQT',s:'CA',r:'Phonetic profanity'},
+  {p:'0MG WTF',s:'NY',r:'Internet slang profanity'},
 ];
 
-const easterEggs = {
-  'LIGMA': {emoji:'💀',text:'LIGMA what? The DMV reviewer fell for it. Instant rejection.'},
-  'DEEZ': {emoji:'🥜',text:'DEEZ... plates? Nice try. The DMV has seen this 4,000 times.'},
-  'AMOGUS': {emoji:'📮',text:'SUS. The DMV reviewer is the impostor.'},
-  'TESLA': {emoji:'⚡',text:'Elon already trademarked the vibe. GL with that.'},
-  'SEND IT': {emoji:'🚀',text:'Full SEND. The DMV... did not send it.'},
-  'YOLO': {emoji:'💀',text:'You Only Lose Once. Rejected in 38 states.'},
-  'BRUH': {emoji:'😐',text:'The DMV reviewer literally said this when they saw your application.'},
-  'GG EZ': {emoji:'🎮',text:'Not EZ. GG though, the DMV wins this round.'},
-  'HODL': {emoji:'📉',text:'Diamond hands, paper plate. Crypto bros rejected in 12 states.'},
-  'KAREN': {emoji:'💇',text:'Ironically, a Karen at the DMV probably rejected this one.'},
-  'DOGE': {emoji:'🐕',text:'Much plate. Very reject. Wow. Such DMV.'},
-  'RIZZ': {emoji:'😏',text:'Zero rizz at the DMV counter.'},
-  'SKIBID': {emoji:'🚽',text:'Skibidi toilet energy detected. Gen Alpha plates are NOT passing review.'},
-  'SUSSY': {emoji:'🔍',text:'Sussy plate detected. Emergency DMV meeting called.'},
-  'BASED': {emoji:'🗿',text:'Based. But the DMV is cringe.'},
-  'UWUOWO': {emoji:'🐱',text:'The DMV reviewer needs therapy after reading this application.'},
+const easterEggs={
+  'LIGMA':{e:'&#128128;',t:'LIGMA what? DMV reviewer fell for it. Instant rejection.'},
+  'DEEZ':{e:'&#129477;',t:'DEEZ... plates? Nice try. DMV has seen this 4,000 times.'},
+  'AMOGUS':{e:'&#128238;',t:'SUS. The DMV reviewer is the impostor.'},
+  'TESLA':{e:'&#9889;',t:'Elon already trademarked the vibe.'},
+  'YOLO':{e:'&#128128;',t:'You Only Lose Once. Rejected in 38 states.'},
+  'BRUH':{e:'&#128528;',t:'The DMV reviewer literally said this reading your application.'},
+  'GGEZ':{e:'&#127918;',t:'Not EZ. GG though, the DMV wins this round.'},
+  'HODL':{e:'&#128200;',t:'Diamond hands, paper plate. Crypto bros rejected in 12 states.'},
+  'KAREN':{e:'&#128135;',t:'Ironically, a Karen at the DMV probably rejected this one.'},
+  'DOGE':{e:'&#128021;',t:'Much plate. Very reject. Wow. Such DMV.'},
+  'RIZZ':{e:'&#128527;',t:'Zero rizz at the DMV counter.'},
+  'SKIBID':{e:'&#128701;',t:'Skibidi energy detected. Gen Alpha plates are NOT passing.'},
+  'SUSSY':{e:'&#128269;',t:'Sussy plate detected. Emergency DMV meeting called.'},
+  'BASED':{e:'&#128511;',t:'Based. But the DMV is cringe.'},
+  'UWUOWO':{e:'&#128049;',t:'The DMV reviewer needs therapy after this.'},
+  'SENDIT':{e:'&#128640;',t:'Full SEND. The DMV... did not send it.'},
+  'NYANCAT':{e:'&#127752;',t:'Pop tart cat energy. Rejected for being too 2011.'},
+  '69':{e:'&#128514;',t:'Nice. But the DMV doesn\'t think so.'},
+  '420':{e:'&#127811;',t:'Blaze it? Not on a license plate. Rejected in 47 states.'},
+  'BONK':{e:'&#128059;',t:'Go to horny jail. The DMV already sent you there.'},
 };
+
+const personalities = [
+  {match: t => /^[A-Z]+$/.test(t) && t.length <= 4, type:'The Minimalist', desc:'Clean, simple, unbothered. You parallel park on the first try and your desk has one pen on it.', traits:['Organized','Efficient','Probably drives a Honda']},
+  {match: t => /\d{3,}/.test(t), type:'The Number Cruncher', desc:'You see the world in data. Your license plate is basically a spreadsheet cell reference.', traits:['Analytical','Engineer energy','Spreadsheet lover']},
+  {match: t => t.length >= 7, type:'The Maximalist', desc:'Why use 4 characters when you can use 8? You also order the large everything.', traits:['Extra','Ambitious','Probably has a bumper sticker too']},
+  {match: t => /[0-9]/.test(t) && /[A-Z]/.test(t), type:'The Code Breaker', desc:'Letters AND numbers? You\'re either a cryptographer or you just really like puzzles.', traits:['Creative','Nerdy','Password is 16+ chars']},
+  {match: t => /(.)\1{2,}/.test(t), type:'The Repeater', desc:'You found a letter you like and committed. Respect.', traits:['Persistent','Stubborn','Orders the same thing every time']},
+  {match: t => true, type:'The Wildcard', desc:'Unpredictable. The DMV reviewer has to actually think about this one.', traits:['Creative','Chaotic','Fun at parties']},
+];
 
 const roasts = {
   safe: [
     "This plate is so boring it would put a DMV worker to sleep. And they're already half asleep.",
-    "Approved faster than you can say 'take a number.' No one's fighting you for this one.",
+    "Congratulations, your plate is as offensive as a glass of milk.",
     "This plate radiates 'I file my taxes early' energy.",
     "The most exciting thing about this plate is the font.",
-    "Congratulations, your plate is as offensive as a glass of milk.",
+    "I've been reviewing plates for 23 years. I don't remember this one 5 seconds later.",
   ],
   medium: [
     "I've seen this cross my desk before. Had to squint. Then squint again. Then call my supervisor.",
-    "This plate is in the gray zone. I'm going to approve it, but I'm writing a note in your file.",
     "My gut says no, but my supervisor says I need to 'lighten up.' Approved. For now.",
     "I showed this to three coworkers. Two laughed. One filed a complaint. Standard Tuesday.",
     "This plate made me tilt my head. That's never a good sign at the DMV.",
+    "I'm approving this but I'm adding you to 'the list.'",
   ],
   danger: [
     "I've been at the DMV for 23 years and this is going straight into the rejection hall of fame.",
@@ -770,47 +545,29 @@ const roasts = {
   ],
 };
 
-// ===== FUNCTIONS =====
+// Sneak game words
+const sneakWords = ['HELL','DAMN','SEXY','BEER','WEED','BUTT','POOP','FART','BOOB','CRAP','PIGS','HATE','DRUG','KILL','BOMB','WINE','DICK','COCK','MILF','THOT'];
+
+// ===== CORE FUNCTIONS =====
 const flipText = t => t.split('').map(c => flipMap[c]||c).reverse().join('');
 const reverseText = t => t.split('').reverse().join('');
 const leetDecode = t => t.split('').map(c => leetMap[c]||c).join('');
 const upsideApprox = t => t.split('').map(c => upsideApproxMap[c]||c).reverse().join('');
-
-function phoneticDecode(text) {
-  return text.split('').map(c => phoneticMap[c] || c).join('-');
-}
+const phoneticDecode = t => t.split('').map(c => phoneticMap[c]||c).join('-');
 
 function checkBad(text) {
-  const matches = [];
-  const u = text.toUpperCase().replace(/\s/g, '');
-
-  for (const w of badWords) {
-    if (u.includes(w)) matches.push({w, how:'Direct match'});
-  }
+  const matches = [], u = text.toUpperCase().replace(/\s/g, '');
+  for (const w of badWords) { if (u.includes(w)) matches.push({w, how:'Direct match'}); }
   const rev = reverseText(u);
-  for (const w of badWords) {
-    if (rev.includes(w)) matches.push({w, how:'Read backwards'});
-  }
+  for (const w of badWords) { if (rev.includes(w)) matches.push({w, how:'Backwards'}); }
   const leet = leetDecode(u);
-  for (const w of badWords) {
-    if (leet.includes(w) && !u.includes(w)) matches.push({w, how:'Leet decode'});
-  }
-  const upside = upsideApprox(u);
-  for (const w of badWords) {
-    if (upside.includes(w)) matches.push({w, how:'Upside down'});
-  }
-  // Phonetic check
+  for (const w of badWords) { if (leet.includes(w) && !u.includes(w)) matches.push({w, how:'Leet decode'}); }
+  const up = upsideApprox(u);
+  for (const w of badWords) { if (up.includes(w)) matches.push({w, how:'Upside down'}); }
   const phon = phoneticDecode(u).replace(/-/g, '');
-  for (const w of badWords) {
-    if (phon.includes(w) && !u.includes(w)) matches.push({w, how:'Phonetic'});
-  }
-  // Dedupe
+  for (const w of badWords) { if (phon.includes(w) && !u.includes(w)) matches.push({w, how:'Phonetic'}); }
   const seen = new Set();
-  return matches.filter(m => {
-    const k = m.w + m.how;
-    if (seen.has(k)) return false;
-    seen.add(k); return true;
-  });
+  return matches.filter(m => { const k=m.w+m.how; if(seen.has(k))return false; seen.add(k); return true; });
 }
 
 function calcRisk(text, state) {
@@ -824,29 +581,36 @@ function calcRisk(text, state) {
   return { risk: Math.round(risk), matches };
 }
 
+// ===== MODE SWITCHING =====
+function switchMode(mode) {
+  document.querySelectorAll('.mode-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['check','battle','roulette','sneak'][i] === mode);
+  });
+  document.getElementById('checkMode').style.display = mode === 'check' ? 'block' : 'none';
+  document.getElementById('battleMode').classList.toggle('active', mode === 'battle');
+  document.getElementById('rouletteMode').classList.toggle('active', mode === 'roulette');
+  document.getElementById('sneakMode').classList.toggle('active', mode === 'sneak');
+  if (mode === 'sneak') newSneakWord();
+}
+
+// ===== CHECK MODE =====
 let isFlipped = false;
 function doFlip() {
   const el = document.getElementById('flipPlate');
-  const btn = document.getElementById('flipBtn');
-  const result = document.getElementById('flipResult');
-  const input = document.getElementById('plateInput').value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
-
   isFlipped = !isFlipped;
   el.classList.toggle('flipped', isFlipped);
-
   if (isFlipped) {
-    btn.textContent = 'Flip Back';
-    const upside = upsideApprox(input);
-    const matches = [];
-    for (const w of badWords) { if (upside.includes(w)) matches.push(w); }
-    if (matches.length > 0) {
-      result.innerHTML = `<span style="color:var(--danger);font-weight:700">DMV reads: ${matches.join(', ')}</span>`;
-    } else {
-      result.innerHTML = `<span style="color:var(--success)">Clean upside down</span>`;
-    }
+    document.getElementById('flipBtn').textContent = 'Flip Back';
+    const input = document.getElementById('plateInput').value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
+    const up = upsideApprox(input);
+    const m = []; for (const w of badWords) { if (up.includes(w)) m.push(w); }
+    document.getElementById('flipResult').innerHTML = m.length > 0
+      ? `<span style="color:var(--danger);font-weight:700">DMV reads: ${m.join(', ')}</span>`
+      : `<span style="color:var(--success)">Clean upside down</span>`;
+    if (m.length) playRejected(); else playApproved();
   } else {
-    btn.textContent = 'Flip It Upside Down';
-    result.innerHTML = '';
+    document.getElementById('flipBtn').textContent = 'Flip It Upside Down';
+    document.getElementById('flipResult').innerHTML = '';
   }
 }
 
@@ -854,11 +618,9 @@ function analyze() {
   const input = document.getElementById('plateInput').value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
   const state = document.getElementById('stateSelect').value;
   const results = document.getElementById('results');
-
   if (!input || input.length < 2) { results.classList.remove('active'); return; }
   results.classList.add('active');
 
-  // Reset flip
   isFlipped = false;
   document.getElementById('flipPlate').classList.remove('flipped');
   document.getElementById('flipBtn').textContent = 'Flip It Upside Down';
@@ -867,344 +629,294 @@ function analyze() {
   const { risk, matches } = calcRisk(input, state);
   const sd = stateData[state] || stateData.TX;
 
-  // Flip showcase
   document.getElementById('flipPlate').textContent = input;
 
   // Transforms
-  const rev = reverseText(input);
-  const leet = leetDecode(input);
-  const phon = phoneticDecode(input);
-
+  const rev = reverseText(input), leet = leetDecode(input), phon = phoneticDecode(input);
   document.getElementById('mirrorPlate').textContent = reverseText(input);
   document.getElementById('reversePlate').textContent = rev;
   document.getElementById('leetPlate').textContent = leet;
   document.getElementById('phoneticPlate').textContent = phon;
 
-  // Check each transform
-  const revBad = checkBad(rev).filter(m => m.how === 'Direct match');
-  const leetBad = checkBad(leet).filter(m => m.how === 'Direct match');
-  const phonBad = matches.filter(m => m.how === 'Phonetic');
+  const revBad = checkBad(rev).filter(m=>m.how==='Direct match');
+  const leetBad = checkBad(leet).filter(m=>m.how==='Direct match');
+  const phonBad = matches.filter(m=>m.how==='Phonetic');
 
-  document.getElementById('tcReverse').classList.toggle('flagged', revBad.length > 0);
-  document.getElementById('reversePlate').classList.toggle('red', revBad.length > 0);
-  document.getElementById('reverseNote').textContent = revBad.length ? 'Reads: ' + revBad.map(m=>m.w).join(', ') : 'Clean';
-  document.getElementById('reverseNote').classList.toggle('match', revBad.length > 0);
-
-  document.getElementById('tcLeet').classList.toggle('flagged', leetBad.length > 0);
-  document.getElementById('leetPlate').classList.toggle('red', leetBad.length > 0);
-  document.getElementById('leetNote').textContent = leet !== input ? 'Decoded: ' + leet : 'No substitutions';
-
-  document.getElementById('tcPhonetic').classList.toggle('flagged', phonBad.length > 0);
-  document.getElementById('phoneticPlate').classList.toggle('red', phonBad.length > 0);
-  document.getElementById('phoneticNote').textContent = phonBad.length ? 'Sounds like: ' + phonBad.map(m=>m.w).join(', ') : 'Sounds clean';
-
+  document.getElementById('tcReverse').classList.toggle('flagged', revBad.length>0);
+  document.getElementById('reversePlate').classList.toggle('red', revBad.length>0);
+  document.getElementById('reverseNote').textContent = revBad.length ? 'Reads: '+revBad.map(m=>m.w).join(', ') : 'Clean';
+  document.getElementById('reverseNote').classList.toggle('match', revBad.length>0);
+  document.getElementById('tcLeet').classList.toggle('flagged', leetBad.length>0);
+  document.getElementById('leetPlate').classList.toggle('red', leetBad.length>0);
+  document.getElementById('leetNote').textContent = leet!==input ? 'Decoded: '+leet : 'No substitutions';
+  document.getElementById('tcPhonetic').classList.toggle('flagged', phonBad.length>0);
+  document.getElementById('phoneticPlate').classList.toggle('red', phonBad.length>0);
+  document.getElementById('phoneticNote').textContent = phonBad.length ? 'Sounds like: '+phonBad.map(m=>m.w).join(', ') : 'Sounds clean';
   document.getElementById('mirrorNote').textContent = 'Visual mirror';
   document.getElementById('tcMirror').classList.remove('flagged');
 
   // Verdict
-  const verdict = document.getElementById('verdict');
+  const v = document.getElementById('verdict');
   if (risk < 20) {
-    verdict.className = 'verdict verdict-safe';
-    verdict.innerHTML = `
-      <div class="verdict-emoji">&#9989;</div>
-      <div class="verdict-text" style="color:var(--success)">YOU'RE SAFE</div>
-      <div class="verdict-sub">${risk}% rejection risk in ${sd.n}</div>
-    `;
-    fireConfetti();
+    v.className='verdict verdict-safe';
+    v.innerHTML=`<div class="verdict-emoji">&#9989;</div><div class="verdict-text" style="color:var(--success)">YOU'RE SAFE</div><div class="verdict-sub">${risk}% rejection risk in ${sd.n}</div>`;
+    fireConfetti(); playApproved();
   } else if (risk < 50) {
-    verdict.className = 'verdict verdict-warn';
-    verdict.innerHTML = `
-      <div class="verdict-emoji">&#9888;&#65039;</div>
-      <div class="verdict-text" style="color:var(--warn)">RISKY</div>
-      <div class="verdict-sub">${risk}% rejection risk in ${sd.n} &mdash; depends on who reviews it</div>
-      <ul class="verdict-reasons">${matches.map(m => `<li><span class="flag">&#9888;</span> "${m.w}" &mdash; ${m.how}</li>`).join('')}</ul>
-    `;
+    v.className='verdict verdict-warn';
+    v.innerHTML=`<div class="verdict-emoji">&#9888;&#65039;</div><div class="verdict-text" style="color:var(--warn)">RISKY</div><div class="verdict-sub">${risk}% rejection risk in ${sd.n}</div><ul class="verdict-reasons">${matches.map(m=>`<li><span class="flag">&#9888;</span> "${m.w}" \u2014 ${m.how}</li>`).join('')}</ul>`;
+    playWarning();
   } else {
-    verdict.className = 'verdict verdict-danger';
-    verdict.innerHTML = `
-      <div class="verdict-emoji">&#128680;</div>
-      <div class="verdict-text" style="color:var(--danger)">REJECTED</div>
-      <div class="verdict-sub">${risk}% rejection risk in ${sd.n} &mdash; this plate is NOT making it</div>
-      <ul class="verdict-reasons">${matches.map(m => `<li><span class="flag">&#10060;</span> "${m.w}" &mdash; ${m.how}</li>`).join('')}</ul>
-    `;
-    shakeScreen();
+    v.className='verdict verdict-danger';
+    v.innerHTML=`<div class="verdict-emoji">&#128680;</div><div class="verdict-text" style="color:var(--danger)">REJECTED</div><div class="verdict-sub">${risk}% rejection risk in ${sd.n}</div><ul class="verdict-reasons">${matches.map(m=>`<li><span class="flag">&#10060;</span> "${m.w}" \u2014 ${m.how}</li>`).join('')}</ul>`;
+    shakeScreen(); playRejected();
   }
 
   // Easter egg
   const ee = easterEggs[input.replace(/\s/g, '')];
   const eeEl = document.getElementById('easterEgg');
-  if (ee) {
-    eeEl.classList.add('active');
-    eeEl.innerHTML = `<div class="ee-emoji">${ee.emoji}</div><div class="ee-text">${ee.text}</div>`;
-  } else {
-    eeEl.classList.remove('active');
-  }
+  if (ee) { eeEl.classList.add('active'); eeEl.innerHTML=`<div class="ee-emoji">${ee.e}</div><div class="ee-text">${ee.t}</div>`; }
+  else { eeEl.classList.remove('active'); }
 
   // Roast
-  const roastPool = risk < 20 ? roasts.safe : risk < 50 ? roasts.medium : roasts.danger;
-  document.getElementById('roastText').textContent = roastPool[Math.floor(Math.random() * roastPool.length)];
+  const pool = risk<20 ? roasts.safe : risk<50 ? roasts.medium : roasts.danger;
+  document.getElementById('roastText').textContent = pool[Math.floor(Math.random()*pool.length)];
+
+  // Personality
+  const p = personalities.find(p => p.match(input));
+  document.getElementById('personalityType').textContent = p.type;
+  document.getElementById('personalityDesc').textContent = p.desc;
+  document.getElementById('personalityTraits').innerHTML = p.traits.map(t=>`<span class="trait">${t}</span>`).join('');
 
   // State
   document.getElementById('stateName').textContent = sd.n;
-  document.getElementById('stateScore').textContent = sd.s + '/10';
-  document.getElementById('stateScore').style.color = sd.s >= 7 ? 'var(--danger)' : sd.s >= 5 ? 'var(--warn)' : 'var(--success)';
-
-  const bar = document.getElementById('strictBar');
-  bar.innerHTML = '';
-  for (let i = 0; i < 10; i++) {
-    const b = document.createElement('div');
-    b.className = 's-block' + (i < sd.s ? ' on' : '') + (sd.s <= 3 ? ' green' : sd.s <= 6 ? ' yellow' : '');
-    bar.appendChild(b);
-  }
-  document.getElementById('stateFacts').innerHTML = sd.f.map(f => `<p>&bull; ${f}</p>`).join('');
+  document.getElementById('stateScore').textContent = sd.s+'/10';
+  document.getElementById('stateScore').style.color = sd.s>=7?'var(--danger)':sd.s>=5?'var(--warn)':'var(--success)';
+  const bar = document.getElementById('strictBar'); bar.innerHTML='';
+  for (let i=0;i<10;i++){const b=document.createElement('div');b.className='s-block'+(i<sd.s?' on':'')+(sd.s<=3?' green':sd.s<=6?' yellow':'');bar.appendChild(b);}
+  document.getElementById('stateFacts').innerHTML = sd.f.map(f=>`<p>&bull; ${f}</p>`).join('');
 
   // Danger score
   document.getElementById('dangerScore').textContent = risk;
-  const dangerLabels = [
-    [10, 'Squeaky clean'],
-    [25, 'Mildly spicy'],
-    [40, 'DMV reviewer will pause'],
-    [60, 'Supervisor gets called over'],
-    [80, 'Emergency committee meeting'],
-    [100, 'FBI has been notified (jk... maybe)'],
-  ];
-  const label = dangerLabels.find(([t]) => risk <= t) || dangerLabels[dangerLabels.length - 1];
-  document.getElementById('dangerSub').textContent = `out of 100 — ${label[1]}`;
+  const labels=[[10,'Squeaky clean'],[25,'Mildly spicy'],[40,'DMV reviewer will pause'],[60,'Supervisor called over'],[80,'Emergency committee meeting'],[100,'FBI notified (jk... maybe)']];
+  const lbl = labels.find(([t])=>risk<=t)||labels[labels.length-1];
+  document.getElementById('dangerSub').textContent = `out of 100 \u2014 ${lbl[1]}`;
 
   // Appeal
-  const appealCard = document.getElementById('appealCard');
-  if (risk >= 30) {
-    appealCard.classList.add('active');
-    document.getElementById('appealText').textContent = generateAppeal(input, state, matches);
-  } else {
-    appealCard.classList.remove('active');
-  }
+  const ac = document.getElementById('appealCard');
+  if (risk>=30) { ac.classList.add('active'); document.getElementById('appealText').textContent=generateAppeal(input,state,matches); }
+  else { ac.classList.remove('active'); }
 
   // Share
   document.getElementById('svOriginal').textContent = input;
   document.getElementById('svFlipped').textContent = flipText(input);
 
-  // Bump counter
   bumpCounter();
 }
 
-function generateAppeal(plate, state, matches) {
-  const sd = stateData[state] || stateData.TX;
-  return `To: ${sd.n} Department of Motor Vehicles
-Re: Appeal of Plate Rejection — "${plate}"
-
-Dear Review Board,
-
-I formally appeal the rejection of my plate "${plate}".
-
-${matches.length > 0 ? `I understand it may be flagged for:\n${matches.map(m => `- "${m.w}" (${m.how})`).join('\n')}\n\nThe intended meaning is: [YOUR MEANING]\n` : ''}Courts have held vanity plates as protected speech (Wooley v. Maynard, 1977).
-
-I request:
-1. Reversal of rejection
-2. Written explanation of policy violated
-3. Formal appeals process timeline
-
-Sincerely,
-[YOUR NAME]
-
-Generated by PlateCheck — platecheck.app`;
+function generateAppeal(plate,state,matches){
+  const sd=stateData[state]||stateData.TX;
+  return `To: ${sd.n} Department of Motor Vehicles\nRe: Appeal of Plate Rejection \u2014 "${plate}"\n\nDear Review Board,\n\nI formally appeal the rejection of my plate "${plate}".\n\n${matches.length?`Flagged for:\n${matches.map(m=>`- "${m.w}" (${m.how})`).join('\n')}\n\nIntended meaning: [YOUR MEANING]\n`:''}\nCourts have held vanity plates as protected speech (Wooley v. Maynard, 1977).\n\nI request:\n1. Reversal of rejection\n2. Written explanation of policy violated\n3. Formal appeals process timeline\n\nSincerely,\n[YOUR NAME]\n\nGenerated by PlateCheck`;
 }
 
-function copyAppeal() {
-  navigator.clipboard.writeText(document.getElementById('appealText').textContent);
-  event.target.textContent = 'Copied!';
-  setTimeout(() => event.target.textContent = 'Copy Letter', 2000);
+// ===== BATTLE MODE =====
+function runBattle() {
+  const p1 = document.getElementById('battle1').value.toUpperCase().replace(/[^A-Z0-9 ]/g,'');
+  const p2 = document.getElementById('battle2').value.toUpperCase().replace(/[^A-Z0-9 ]/g,'');
+  if (!p1 || !p2) return;
+
+  const state = document.getElementById('stateSelect').value;
+  const r1 = calcRisk(p1, state);
+  const r2 = calcRisk(p2, state);
+
+  document.getElementById('battleResult').classList.add('active');
+  document.getElementById('b1name').textContent = p1;
+  document.getElementById('b2name').textContent = p2;
+
+  // Animate scores counting up
+  let c1=0, c2=0;
+  const timer = setInterval(()=>{
+    if(c1<r1.risk) c1+=2;
+    if(c2<r2.risk) c2+=2;
+    c1=Math.min(c1,r1.risk); c2=Math.min(c2,r2.risk);
+    document.getElementById('b1score').textContent=c1+'%';
+    document.getElementById('b2score').textContent=c2+'%';
+    playSpin();
+    if(c1>=r1.risk && c2>=r2.risk) {
+      clearInterval(timer);
+      const winner = r1.risk > r2.risk ? p1 : r2.risk > r1.risk ? p2 : 'TIE';
+      if (winner==='TIE') {
+        document.getElementById('battleWinner').textContent='TIE! Both equally offensive.';
+      } else {
+        document.getElementById('battleWinner').innerHTML=`&#128081; <strong>${winner}</strong> is more offensive! The DMV hates it more.`;
+        playRejected();
+      }
+    }
+  }, 50);
 }
 
-function shareTwitter() {
-  const plate = document.getElementById('plateInput').value.toUpperCase();
-  const flip = flipText(plate);
-  const text = `My plate "${plate}" reads "${flip}" upside down 💀\n\nCheck yours before the DMV does:`;
-  window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent('https://shipitandpray.github.io/plate-checker/?plate=' + plate)}`, '_blank');
+// ===== ROULETTE MODE =====
+const allPlates=[...famousRejections.map(r=>r.p),'LIGMA','DEEZ','AMOGUS','BRUH','RIZZ','DOGE','YOLO','HODL','KAREN','BASED','SKIBID','SUSSY','SEND IT','GG EZ','69','420','BONK','NYAN','UWUOWO','LOL','ROFL','OMG','NOOB','PWNED','YEET'];
+
+function spinRoulette(){
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = true;
+  const display = document.getElementById('roulettePlate');
+  const label = document.getElementById('rouletteLabel');
+  const result = document.getElementById('rouletteResult');
+  result.innerHTML = '';
+  label.textContent = 'Spinning...';
+
+  let i=0, speed=30, target=allPlates[Math.floor(Math.random()*allPlates.length)];
+  const spin = ()=>{
+    display.textContent = allPlates[Math.floor(Math.random()*allPlates.length)];
+    display.style.color = `hsl(${Math.random()*360}, 70%, 60%)`;
+    playSpin();
+    i++;
+    if(i<30) setTimeout(spin, speed+=8);
+    else {
+      display.textContent = target;
+      display.style.color = 'var(--text)';
+      label.textContent = 'Result:';
+      btn.disabled = false;
+      // Show analysis
+      const state = document.getElementById('stateSelect').value;
+      const {risk,matches}=calcRisk(target,state);
+      const emoji = risk<20?'&#9989;':risk<50?'&#9888;&#65039;':'&#128680;';
+      const color = risk<20?'var(--success)':risk<50?'var(--warn)':'var(--danger)';
+      result.innerHTML=`<div style="margin-top:12px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;text-align:center"><span style="font-size:2rem">${emoji}</span><div style="font-size:1.2rem;font-weight:700;color:${color};margin:8px 0">${risk}% Rejection Risk</div><div style="font-size:.85rem;color:var(--text2)">${matches.length?matches.map(m=>m.w+' ('+m.how+')').join(', '):'No flags detected'}</div><button class="btn" onclick="document.getElementById('plateInput').value='${target}';switchMode('check');analyze();" style="margin-top:10px">Full Analysis &rarr;</button></div>`;
+      risk>=50 ? playRejected() : risk>=20 ? playWarning() : playWin();
+    }
+  };
+  spin();
 }
 
-function copyLink() {
-  const plate = document.getElementById('plateInput').value.toUpperCase();
-  navigator.clipboard.writeText('https://shipitandpray.github.io/plate-checker/?plate=' + encodeURIComponent(plate));
-  event.target.textContent = 'Copied!';
-  setTimeout(() => event.target.textContent = 'Copy Link', 2000);
+// ===== SNEAK GAME =====
+let sneakStreak=0, sneakBest=0, currentSneakWord='';
+
+function newSneakWord(){
+  currentSneakWord = sneakWords[Math.floor(Math.random()*sneakWords.length)];
+  document.getElementById('sneakWord').textContent = currentSneakWord;
+  document.getElementById('sneakInput').value = '';
+  document.getElementById('sneakResult').innerHTML = '';
 }
 
-function downloadCard() {
-  const c = document.getElementById('shareCanvas');
-  const ctx = c.getContext('2d');
-  const plate = document.getElementById('plateInput').value.toUpperCase();
-  const flip = flipText(plate);
-  const risk = parseInt(document.getElementById('dangerScore').textContent);
+document.addEventListener('input', e=>{
+  if(e.target.id!=='sneakInput') return;
+  const input = e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'');
+  if(input.length<2) { document.getElementById('sneakResult').innerHTML=''; return; }
 
-  // BG
-  const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
-  grad.addColorStop(0, '#0a0a1e'); grad.addColorStop(1, '#1a0a2e');
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, c.width, c.height);
+  const {risk, matches} = calcRisk(input, 'CA'); // CA is hardest
+  const passed = risk < 25;
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#666'; ctx.font = '20px sans-serif';
-  ctx.fillText('WILL YOUR PLATE GET REJECTED?', 600, 60);
+  // Check if a human could read the target word
+  const leet = leetDecode(input);
+  const phon = phoneticDecode(input).replace(/-/g,'');
+  const humanReadable = leet.includes(currentSneakWord) || phon.includes(currentSneakWord) || input.replace(/[0-9]/g,c=>leetMap[c]||c).includes(currentSneakWord);
 
-  // Plate
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(350, 90, 500, 100);
-  ctx.strokeStyle = '#1a3a6e'; ctx.lineWidth = 4;
-  ctx.strokeRect(350, 90, 500, 100);
-  ctx.fillStyle = '#1a1a1a'; ctx.font = 'bold 60px monospace';
-  ctx.fillText(plate, 600, 158);
+  const r = document.getElementById('sneakResult');
+  if(passed && humanReadable) {
+    r.innerHTML=`<div style="color:var(--success);font-weight:700;font-size:1.1rem;margin-top:8px">&#9989; SNUCK PAST! "${input}" encodes "${currentSneakWord}" and passes DMV filters!</div>`;
+    sneakStreak++; sneakBest=Math.max(sneakBest,sneakStreak);
+    playWin();
+    setTimeout(newSneakWord, 2000);
+  } else if(passed && !humanReadable) {
+    r.innerHTML=`<div style="color:var(--warn);margin-top:8px">Passes filters but doesn't read as "${currentSneakWord}" \u2014 try harder!</div>`;
+  } else {
+    r.innerHTML=`<div style="color:var(--danger);margin-top:8px">&#10060; CAUGHT! ${matches.map(m=>'"'+m.w+'" ('+m.how+')').join(', ')}</div>`;
+    if(sneakStreak>0) playBuzz();
+    sneakStreak=0;
+  }
+  document.getElementById('sneakStreak').textContent=sneakStreak;
+  document.getElementById('sneakBest').textContent=sneakBest;
+});
 
-  ctx.fillStyle = '#f59e0b'; ctx.font = '36px sans-serif';
-  ctx.fillText('\u2193', 600, 230);
-
-  ctx.fillStyle = '#ff3b3b'; ctx.font = 'bold 60px monospace';
-  ctx.fillText(flip, 600, 300);
-
-  // Risk
-  const riskColor = risk < 20 ? '#00d26a' : risk < 50 ? '#ffaa00' : '#ff3b3b';
-  ctx.fillStyle = riskColor; ctx.font = 'bold 80px monospace';
-  ctx.fillText(risk + '%', 600, 420);
-  ctx.fillStyle = '#888'; ctx.font = '20px sans-serif';
-  ctx.fillText('rejection risk', 600, 455);
-
-  ctx.fillStyle = '#444'; ctx.font = '16px sans-serif';
-  ctx.fillText('platecheck \u2014 shipitandpray.github.io/plate-checker', 600, 640);
-
-  const link = document.createElement('a');
-  link.download = `platecheck-${plate}.png`;
-  link.href = c.toDataURL(); link.click();
-}
-
-function randomPlate() {
-  const plates = ['370HSSV','LIGMA','3M TA3','DEEZ','B00BS','H8 WORK','AMOGUS','DOGE','BRUH','RIZZ','SKIBID','4NIQT','HELL0','YOLO','GG EZ','HODL','KAREN','BASED','POTATO','SUSSY','UWUOWO','COJONES','NOS4A2','MERLOT','BUYGAS'];
-  const p = plates[Math.floor(Math.random() * plates.length)];
-  document.getElementById('plateInput').value = p;
+// ===== UTILITY =====
+function randomPlate(){
+  const plates=['370HSSV','LIGMA','3M TA3','DEEZ','BO0BS','H8WORK','AMOGUS','DOGE','BRUH','RIZZ','SKIBID','4NIQT','HELL0','YOLO','GGEZ','HODL','KAREN','BASED','POTATO','SUSSY','UWUOWO','COJONES','NOS4A2','MERLOT','BUYGAS','69','420','BONK'];
+  document.getElementById('plateInput').value=plates[Math.floor(Math.random()*plates.length)];
   analyze();
 }
 
-// Confetti
-function fireConfetti() {
-  const canvas = document.getElementById('confetti');
-  const ctx = canvas.getContext('2d');
-  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-  const pieces = [];
-  const colors = ['#f59e0b','#22c55e','#3b82f6','#ec4899','#8b5cf6'];
-  for (let i = 0; i < 80; i++) {
-    pieces.push({
-      x: Math.random() * canvas.width, y: -10 - Math.random() * 100,
-      w: 6 + Math.random() * 6, h: 10 + Math.random() * 8,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3,
-      rot: Math.random() * 360, vr: -3 + Math.random() * 6,
-      life: 1
-    });
-  }
-  let frame = 0;
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    let alive = false;
-    pieces.forEach(p => {
-      if (p.life <= 0) return;
-      alive = true;
-      p.y += p.vy; p.x += p.vx; p.rot += p.vr;
-      p.life -= 0.008;
-      ctx.save();
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
-      ctx.fillStyle = p.color; ctx.globalAlpha = p.life;
-      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
-      ctx.restore();
-    });
-    if (alive && frame++ < 200) requestAnimationFrame(draw);
-    else ctx.clearRect(0, 0, canvas.width, canvas.height);
-  }
+function copyAppeal(){navigator.clipboard.writeText(document.getElementById('appealText').textContent);event.target.textContent='Copied!';setTimeout(()=>event.target.textContent='Copy Letter',2000);}
+
+function shareTwitter(){
+  const p=document.getElementById('plateInput').value.toUpperCase();
+  const f=flipText(p);
+  const text=`My plate "${p}" reads "${f}" upside down \u{1F480}\n\nCheck yours before the DMV does:`;
+  window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent('https://shipitandpray.github.io/plate-checker/?plate='+p)}`,'_blank');
+}
+
+function copyLink(){
+  const p=document.getElementById('plateInput').value.toUpperCase();
+  navigator.clipboard.writeText('https://shipitandpray.github.io/plate-checker/?plate='+encodeURIComponent(p));
+  event.target.textContent='Copied!';setTimeout(()=>event.target.textContent='Copy Link',2000);
+}
+
+function downloadCard(){
+  const c=document.getElementById('shareCanvas'),ctx=c.getContext('2d');
+  const plate=document.getElementById('plateInput').value.toUpperCase();
+  const flip=flipText(plate);
+  const risk=parseInt(document.getElementById('dangerScore').textContent);
+  const grad=ctx.createLinearGradient(0,0,c.width,c.height);
+  grad.addColorStop(0,'#0a0a1e');grad.addColorStop(1,'#1a0a2e');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,c.width,c.height);
+  ctx.textAlign='center';
+  ctx.fillStyle='#666';ctx.font='20px sans-serif';ctx.fillText('WILL YOUR PLATE GET REJECTED?',600,60);
+  ctx.fillStyle='#fff';ctx.fillRect(350,90,500,100);
+  ctx.strokeStyle='#1a3a6e';ctx.lineWidth=4;ctx.strokeRect(350,90,500,100);
+  ctx.fillStyle='#1a1a1a';ctx.font='bold 60px monospace';ctx.fillText(plate,600,158);
+  ctx.fillStyle='#f59e0b';ctx.font='36px sans-serif';ctx.fillText('\u2193',600,230);
+  ctx.fillStyle='#ff3b3b';ctx.font='bold 60px monospace';ctx.fillText(flip,600,300);
+  const rc=risk<20?'#00d26a':risk<50?'#ffaa00':'#ff3b3b';
+  ctx.fillStyle=rc;ctx.font='bold 80px monospace';ctx.fillText(risk+'%',600,420);
+  ctx.fillStyle='#888';ctx.font='20px sans-serif';ctx.fillText('rejection risk',600,455);
+  ctx.fillStyle='#444';ctx.font='16px sans-serif';ctx.fillText('platecheck \u2014 shipitandpray.github.io/plate-checker',600,640);
+  const link=document.createElement('a');link.download=`platecheck-${plate}.png`;link.href=c.toDataURL();link.click();
+}
+
+function fireConfetti(){
+  const canvas=document.getElementById('confetti'),ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const pieces=[],colors=['#f59e0b','#22c55e','#3b82f6','#ec4899','#8b5cf6'];
+  for(let i=0;i<100;i++){pieces.push({x:Math.random()*canvas.width,y:-10-Math.random()*100,w:6+Math.random()*6,h:10+Math.random()*8,color:colors[Math.floor(Math.random()*colors.length)],vy:2+Math.random()*4,vx:-2+Math.random()*4,rot:Math.random()*360,vr:-4+Math.random()*8,life:1});}
+  let frame=0;
+  function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);let alive=false;pieces.forEach(p=>{if(p.life<=0)return;alive=true;p.y+=p.vy;p.x+=p.vx;p.rot+=p.vr;p.life-=.008;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.globalAlpha=p.life;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});if(alive&&frame++<200)requestAnimationFrame(draw);else ctx.clearRect(0,0,canvas.width,canvas.height);}
   draw();
 }
 
-function shakeScreen() {
-  document.body.style.animation = 'none';
-  document.body.offsetHeight; // reflow
-  document.body.style.animation = 'shake 0.4s ease';
+function shakeScreen(){document.body.style.animation='none';document.body.offsetHeight;document.body.style.animation='shake .4s ease';}
+const ss=document.createElement('style');ss.textContent='@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}';document.head.appendChild(ss);
+
+function bumpCounter(){const el=document.getElementById('liveCount');let n=parseInt(el.textContent.replace(/,/g,''));n++;el.textContent=n.toLocaleString();}
+setInterval(()=>{const el=document.getElementById('liveCount');let n=parseInt(el.textContent.replace(/,/g,''));n+=Math.floor(Math.random()*3)+1;el.textContent=n.toLocaleString();},4000);
+
+function initTicker(){
+  const facts=['<span>27,000+</span> plates rejected in California in 2023','<span>370HSSV</span> \u2014 the plate that started it all','Virginia has <span>more vanity plates</span> per capita than any state','Texas DMV <span>checks upside-down</span> readings','<span>POTATO</span> was rejected in Virginia for being "insulting"','New Hampshire: <span>"Live Free or Die"</span> \u2014 most permissive','California uses <span>AI screening</span> since 2020','<span>3M TA3</span> reads "EAT ME" in a mirror','Utah rejected <span>HELL0</span> \u2014 the zero didn\'t help','<span>TOFU</span> was rejected in Colorado. Yes, really.','<span>$73 average</span> cost of a vanity plate','<span>9.7M</span> personalized plates in the US'];
+  document.getElementById('ticker').innerHTML=[...facts,...facts].map(f=>`<span class="ticker-item">${f}</span>`).join('');
 }
 
-// Shake keyframe
-const style = document.createElement('style');
-style.textContent = `@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }`;
-document.head.appendChild(style);
-
-// Live counter
-function bumpCounter() {
-  const el = document.getElementById('liveCount');
-  let n = parseInt(el.textContent.replace(/,/g, ''));
-  n += 1;
-  el.textContent = n.toLocaleString();
+function renderWall(){
+  const shuffled=[...famousRejections].sort(()=>Math.random()-.5).slice(0,6);
+  document.getElementById('wallItems').innerHTML=shuffled.map(r=>`<div class="wall-item" onclick="document.getElementById('plateInput').value='${r.p}';switchMode('check');analyze();"><div><div class="wi-plate">${r.p}</div><div class="wi-state">${r.s}</div></div><div class="wi-reason">${r.r}</div></div>`).join('');
 }
 
-// Auto-increment counter randomly
-setInterval(() => {
-  const el = document.getElementById('liveCount');
-  let n = parseInt(el.textContent.replace(/,/g, ''));
-  n += Math.floor(Math.random() * 3) + 1;
-  el.textContent = n.toLocaleString();
-}, 4000);
-
-// Ticker
-function initTicker() {
-  const facts = [
-    '<span>27,000+</span> plates rejected in California in 2023',
-    '<span>370HSSV</span> — the plate that started it all',
-    'Virginia has <span>more vanity plates</span> per capita than any state',
-    'Texas DMV <span>checks upside-down</span> readings',
-    '<span>POTATO</span> was rejected in Virginia for being "insulting"',
-    'New Hampshire: <span>"Live Free or Die"</span> — most permissive state',
-    'California uses <span>AI screening</span> since 2020',
-    '<span>3M TA3</span> reads "EAT ME" in a mirror',
-    'Utah rejected <span>HELL0</span> — the zero didn\'t help',
-    '<span>TOFU</span> was rejected in Colorado. Yes, really.',
-    '<span>$73 average</span> cost of a vanity plate in the US',
-    '<span>9.7M</span> personalized plates registered in the US',
-  ];
-  const doubled = [...facts, ...facts];
-  document.getElementById('ticker').innerHTML = doubled.map(f => `<span class="ticker-item">${f}</span>`).join('');
-}
-
-// Wall of shame
-function renderWall() {
-  const shuffled = [...famousRejections].sort(() => Math.random() - 0.5).slice(0, 6);
-  document.getElementById('wallItems').innerHTML = shuffled.map(r => `
-    <div class="wall-item" onclick="document.getElementById('plateInput').value='${r.p}';analyze();" title="${r.story}">
-      <div><div class="wi-plate">${r.p}</div><div class="wi-state">${r.s}</div></div>
-      <div class="wi-reason">${r.r}</div>
-    </div>
-  `).join('');
-}
-
-// Event listeners
+// Key click sounds
+document.getElementById('plateInput').addEventListener('keydown', ()=>playKeyClick());
 document.getElementById('plateInput').addEventListener('input', analyze);
-document.getElementById('stateSelect').addEventListener('change', () => {
-  const s = document.getElementById('stateSelect').value;
-  const sd = stateData[s] || stateData.TX;
-  document.getElementById('plateState').textContent = sd.n.toUpperCase();
+document.getElementById('stateSelect').addEventListener('change', ()=>{
+  const s=document.getElementById('stateSelect').value;
+  const sd=stateData[s]||stateData.TX;
+  document.getElementById('plateState').textContent=sd.n.toUpperCase();
   analyze();
 });
 
 // URL params
-const params = new URLSearchParams(window.location.search);
-if (params.get('plate')) {
-  document.getElementById('plateInput').value = params.get('plate');
-  analyze();
-}
+const params=new URLSearchParams(window.location.search);
+if(params.get('plate')){document.getElementById('plateInput').value=params.get('plate');analyze();}
 
 // Init
-initTicker();
-renderWall();
-
-// Start with famous plate after small delay
-setTimeout(() => {
-  if (!document.getElementById('plateInput').value) {
-    document.getElementById('plateInput').value = '370HSSV';
-    analyze();
-  }
-}, 300);
+initTicker();renderWall();
+setTimeout(()=>{if(!document.getElementById('plateInput').value){document.getElementById('plateInput').value='370HSSV';analyze();}},300);
 </script>
 </body>
 </html>
